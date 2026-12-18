@@ -1,1182 +1,1172 @@
-```html
 <!DOCTYPE html>
-<html lang="de" class="dark">
+<html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BeatQuiz QR – Party Musikquiz</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                    },
-                    colors: {
-                        bg: '#0f1117',
-                        card: '#181b25',
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Google Font: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- html5-qrcode für den Kamera-Scanner (mit sauberem Fallback falls offline) -->
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BeatQuiz QR – Party-Musikquiz</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-2: #242836;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #7c3aed;
+      --accent-2: #ec4899;
+      --green: #10b981;
+      --red: #ef4444;
+      --gold: #f59e0b;
+      --radius: 18px;
+    }
 
-    <style>
-        body {
-            background-color: #0f1117;
-            background-image:
-                radial-gradient(at 10% 10%, rgba(139, 92, 246, 0.16) 0px, transparent 50%),
-                radial-gradient(at 90% 20%, rgba(6, 182, 212, 0.14) 0px, transparent 50%),
-                radial-gradient(at 50% 95%, rgba(236, 72, 153, 0.12) 0px, transparent 55%);
-            background-attachment: fixed;
-            color: #f4f4f5;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            overflow-x: hidden;
-        }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        /* Glassmorphism-Karte */
-        .glass {
-            background: rgba(24, 27, 37, 0.82);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-        }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
-        /* Vinyl-Schallplatte (reines CSS, keine externen Bilder) */
-        .vinyl-disc {
-            background:
-                radial-gradient(circle at center, #0a0a0f 0%, #0a0a0f 17%, transparent 17.5%),
-                repeating-radial-gradient(
-                    circle at center,
-                    #16161d 0px,
-                    #16161d 2px,
-                    #22222e 3px,
-                    #16161d 4px
-                );
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 0 0 2px rgba(255, 255, 255, 0.08);
-            position: relative;
-        }
+    button, input {
+      font-family: inherit;
+    }
 
-        .vinyl-disc::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: 9999px;
-            background: conic-gradient(
-                from 0deg,
-                transparent 0deg,
-                rgba(255, 255, 255, 0.08) 35deg,
-                transparent 75deg,
-                transparent 180deg,
-                rgba(255, 255, 255, 0.06) 215deg,
-                transparent 255deg
-            );
-            pointer-events: none;
-        }
+    .screen {
+      display: none;
+      min-height: 100vh;
+      padding: 20px;
+      animation: fadeIn 0.25s ease;
+    }
 
-        @keyframes spinSlow {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        .animate-vinyl-slow {
-            animation: spinSlow 14s linear infinite;
-        }
-        .animate-vinyl-play {
-            animation: spinSlow 3.6s linear infinite;
-        }
-        .paused-anim {
-            animation-play-state: paused !important;
-        }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
 
-        /* Sanfter Glow-Effekt */
-        @keyframes pulseGlow {
-            0%, 100% { opacity: 0.45; transform: scale(1); }
-            50% { opacity: 0.85; transform: scale(1.06); }
-        }
-        .animate-glow {
-            animation: pulseGlow 4s ease-in-out infinite;
-        }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-        /* View Fade-In */
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .view-enter {
-            animation: fadeInUp 0.28s ease-out forwards;
-        }
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
 
-        /* QR-Reader Styling überschreiben */
-        #qrReader {
-            border: none !important;
-            border-radius: 1rem;
-            overflow: hidden;
-        }
-        #qrReader video {
-            border-radius: 1rem;
-            object-fit: cover;
-        }
-    </style>
+    /* ---------- LANDING SCREEN ---------- */
+    #screen-start {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 24px;
+    }
+
+    .hero-vinyl {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #111 0 18%, var(--accent-2) 19% 21%, #18181b 22% 100%),
+        repeating-radial-gradient(circle, #27272a 0 2px, #111827 2px 5px);
+      border: 4px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 50px rgba(124, 58, 237, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spin 10s linear infinite;
+      margin: 0 auto;
+    }
+
+    .hero-vinyl::after {
+      content: "🎵";
+      font-size: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #fff;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .brand-title {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0;
+      background: linear-gradient(135deg, #fff 20%, #c4b5fd 60%, #f9a8d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 420px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease;
+      color: #fff;
+      background: var(--surface-2);
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { filter: brightness(1.08); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 10px 26px rgba(124, 58, 237, 0.35);
+    }
+
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .btn-lg {
+      padding: 16px 32px;
+      font-size: 1.1rem;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    /* ---------- SETUP SCREEN ---------- */
+    #screen-setup {
+      justify-content: center;
+    }
+
+    .card {
+      background: rgba(26, 29, 39, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .setup-box {
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .setup-counter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin: 16px 0;
+    }
+
+    .counter-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .counter-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .team-setup-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .team-setup-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .color-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .team-name-input {
+      flex: 1;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 8px;
+      min-width: 0;
+    }
+
+    .team-name-input:focus {
+      outline: none;
+      background: rgba(0, 0, 0, 0.25);
+      border-color: var(--accent);
+    }
+
+    /* ---------- GAME SCREEN ---------- */
+    #screen-game {
+      padding: 14px 14px 96px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .music-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 6px 10px;
+    }
+
+    .music-pill input[type="range"] {
+      width: 68px;
+      accent-color: var(--accent-2);
+    }
+
+    /* Responsive Grid: Mobile stacked, Tablet side-by-side */
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 760px) {
+      .game-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+    }
+
+    /* Player Area */
+    .player-card {
+      text-align: center;
+    }
+
+    .vinyl-wrap {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      margin: 8px auto 14px;
+    }
+
+    .vinyl {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #111 0 19%, var(--accent) 20% 23%, #18181b 24% 100%);
+      border: 4px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .vinyl.playing {
+      animation: spin 4s linear infinite;
+    }
+
+    .vinyl-center {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      border: 3px solid #fff;
+      z-index: 2;
+    }
+
+    .vinyl-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: none;
+    }
+
+    .timer-bar {
+      height: 10px;
+      width: 100%;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 6px;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--green), var(--gold), var(--red));
+      transition: width 0.2s linear;
+    }
+
+    .timer-text {
+      font-size: 1.4rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 10px;
+    }
+
+    .track-info {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+
+    .track-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+
+    .track-artist {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin: 0;
+    }
+
+    .status-msg {
+      color: var(--muted);
+      font-size: 0.9rem;
+      min-height: 20px;
+      margin-bottom: 10px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .demo-chip {
+      font-size: 0.82rem;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Quick Resolve / Point Picker */
+    .resolve-box {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .resolve-box.show {
+      display: block;
+    }
+
+    .point-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 10px 0 12px;
+    }
+
+    /* Scoreboard */
+    .scoreboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .scoreboard-header h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .team-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .team-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .team-card.leader {
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.5);
+    }
+
+    .team-score-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .score-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    .score-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .score-btn.plus { background: var(--green); }
+
+    /* Fixed Bottom Scan Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(15, 17, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .bottom-bar .btn {
+      width: 100%;
+      max-width: 480px;
+      padding: 15px 24px;
+      font-size: 1.05rem;
+    }
+
+    /* Fullscreen Camera Modal Overlay */
+    .scanner-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 9, 14, 0.97);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .scanner-modal.open {
+      display: flex;
+    }
+
+    .scanner-modal-inner {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+
+    #qr-reader {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #000;
+      border: 2px solid var(--accent);
+    }
+
+    .manual-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .manual-row input {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-violet-500 selection:text-white">
+<body>
 
-    <!-- Globale Toast-Benachrichtigung (kein alert!) -->
-    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] sm:max-w-sm px-4 py-2.5 rounded-2xl glass shadow-2xl text-sm font-semibold text-center text-white border border-white/15 transition-all"></div>
+  <!-- SEITE 1: STARTBILDSCHIRM -->
+  <section id="screen-start" class="screen active">
+    <div class="hero-vinyl"></div>
+    <div>
+      <h1 class="brand-title">BeatQuiz QR</h1>
+      <p class="brand-sub">Scanne deine Song-Karten, höre genau 30 Sekunden im Blind-Modus und räume die Punkte ab!</p>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px; align-items:center; width:100%;">
+      <button class="btn btn-primary btn-lg" onclick="goToScreen('setup')">Spiel starten</button>
+      <button id="btn-continue" class="btn btn-ghost btn-lg" style="display:none;" onclick="goToScreen('game')">Vorheriges Spiel fortsetzen</button>
+    </div>
+  </section>
 
-    <!-- ==================== ANSICHT 1: STARTBILDSCHIRM (LANDING VIEW) ==================== -->
-    <section id="viewLanding" class="w-full max-w-md mx-auto flex-1 flex flex-col items-center justify-center text-center px-5 py-10 gap-8 view-enter">
-        <!-- Große sich drehende Vinyl-Schallplatte -->
-        <div class="relative w-52 h-52 flex items-center justify-center">
-            <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-violet-600/35 via-cyan-500/25 to-fuchsia-500/35 blur-2xl animate-glow"></div>
-            <div class="vinyl-disc w-48 h-48 rounded-full animate-vinyl-slow flex items-center justify-center">
-                <div class="w-16 h-16 rounded-full bg-gradient-to-br from-violet-500 via-cyan-500 to-fuchsia-500 flex items-center justify-center shadow-inner border-2 border-[#0f1117] z-10">
-                    <span class="text-2xl font-black text-white select-none">♪</span>
-                </div>
+  <!-- SEITE 2: TEAM-SETUP -->
+  <section id="screen-setup" class="screen">
+    <div class="setup-box card">
+      <h2 style="margin:0 0 6px;">Teams & Spieler</h2>
+      <p style="margin:0; color:var(--muted); font-size:0.95rem;">Lege fest, wie viele Teams mitspielen. Tippe auf den Namen zum Ändern oder auf den Punkt für die Farbe.</p>
+
+      <div class="setup-counter">
+        <strong>Anzahl der Teams</strong>
+        <div class="counter-controls">
+          <button class="counter-btn" onclick="changeTeamCount(-1)">−</button>
+          <span id="setup-team-count" style="font-size:1.3rem; font-weight:800; min-width:24px; text-align:center;">2</span>
+          <button class="counter-btn" onclick="changeTeamCount(1)">+</button>
+        </div>
+      </div>
+
+      <div id="setup-team-list" class="team-setup-list"></div>
+
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-ghost" onclick="goToScreen('start')">Zurück</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="startGame()">Los geht’s! →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEITE 3: SPIEL -->
+  <section id="screen-game" class="screen">
+    <div class="container">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span>🎧</span>
+          <span>BeatQuiz QR</span>
+        </div>
+        <div class="topbar-right">
+          <div class="music-pill">
+            <button id="btn-music" class="btn btn-ghost" style="padding:4px 8px; border:none;" onclick="toggleMusic()" title="Quiz-Musik an/aus">🔇</button>
+            <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.25" oninput="setMusicVolume(this.value)" />
+          </div>
+          <button class="btn btn-ghost" style="padding:8px 12px; font-size:0.9rem;" onclick="goToScreen('setup')">Setup</button>
+        </div>
+      </header>
+
+      <div class="game-grid">
+        <!-- Linke Seite: Vinyl-Player -->
+        <div class="card player-card">
+          <div class="vinyl-wrap">
+            <div id="vinyl" class="vinyl">
+              <img id="vinyl-cover" class="vinyl-cover" alt="Cover" />
+              <div id="vinyl-center" class="vinyl-center">?</div>
             </div>
+          </div>
+
+          <div class="timer-bar">
+            <div id="timer-fill" class="timer-fill"></div>
+          </div>
+          <div id="timer-text" class="timer-text">30s</div>
+          <div id="status-msg" class="status-msg">Tippe unten auf „Nächste Karte scannen“ oder teste einen Demo-Song.</div>
+
+          <div class="track-info">
+            <p id="track-title" class="track-title">Bereit für den nächsten Song</p>
+            <p id="track-artist" class="track-artist">Im Blind-Modus bleibt alles geheim</p>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-play-pause" class="btn btn-primary" onclick="togglePlayPause()" disabled>▶ Abspielen</button>
+            <button id="btn-reveal" class="btn btn-ghost" onclick="revealTrack()" disabled>👁 Auflösen</button>
+          </div>
+
+          <!-- Erscheint nach dem Auflösen: Direkt Punkte geben & sofort weiter scannen -->
+          <div id="resolve-box" class="resolve-box">
+            <div style="font-size:0.9rem; color:var(--muted); margin-bottom:6px;">Wer hat’s gewusst? (+1 Punkt & nächste Karte scannen)</div>
+            <div id="point-buttons" class="point-buttons"></div>
+            <button class="btn btn-red" style="width:100%;" onclick="nextCardScan()">✗ Falsch / Weiter → Scannen</button>
+          </div>
+
+          <div class="demo-row">
+            <span style="width:100%; font-size:0.8rem; color:var(--muted);">Schnelltest ohne QR-Karte:</span>
+            <button class="demo-chip" onclick="loadTrackByQuery('Blinding Lights The Weeknd')">Demo 1</button>
+            <button class="demo-chip" onclick="loadTrackByQuery('Take On Me a-ha')">Demo 2</button>
+            <button class="demo-chip" onclick="loadTrackByQuery('Major Tom Peter Schilling')">Demo 3</button>
+            <button class="demo-chip" onclick="loadTrackByQuery('Bohemian Rhapsody Queen')">Demo 4</button>
+          </div>
         </div>
 
-        <!-- Titel & Untertitel -->
-        <div class="space-y-2.5">
-            <h1 class="text-4xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-violet-300 via-cyan-300 to-fuchsia-400 bg-clip-text text-transparent">
-                BeatQuiz QR
-            </h1>
-            <p class="text-base font-medium text-zinc-300">
-                QR-Code scannen. 30 Sekunden hören. Erraten.
-            </p>
+        <!-- Rechte Seite: Scoreboard -->
+        <div class="card">
+          <div class="scoreboard-header">
+            <h3>Punktestand</h3>
+            <button class="btn btn-ghost" style="padding:6px 10px; font-size:0.85rem;" onclick="addTeamInline()">+ Team</button>
+          </div>
+          <div id="team-list" class="team-list"></div>
+          <button class="btn btn-ghost" style="width:100%; margin-top:12px; font-size:0.88rem;" onclick="resetScores()">Punkte zurücksetzen</button>
         </div>
-
-        <!-- Buttons -->
-        <div class="w-full max-w-xs flex flex-col gap-3">
-            <button id="btnLandingStart" type="button"
-                class="w-full py-4 px-6 rounded-2xl font-extrabold text-lg text-white bg-gradient-to-r from-violet-600 via-cyan-500 to-fuchsia-600 hover:brightness-110 active:scale-[0.98] transition shadow-xl shadow-violet-500/25 flex items-center justify-center gap-2">
-                <span>▶</span> Spiel starten
-            </button>
-            <button id="btnLandingResume" type="button"
-                class="hidden w-full py-3.5 px-5 rounded-2xl font-semibold text-sm text-cyan-200 bg-white/5 hover:bg-white/10 active:scale-[0.98] border border-white/15 transition flex items-center justify-center gap-2">
-                <span>↩</span> Vorheriges Spiel fortsetzen
-            </button>
-        </div>
-    </section>
-
-    <!-- ==================== ANSICHT 2: SPIELER- & TEAM-SETUP ==================== -->
-    <section id="viewSetup" class="hidden w-full max-w-md mx-auto flex-1 flex-col justify-between px-4 py-6 gap-6">
-        <div class="flex flex-col gap-5">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-widest text-violet-300">Team-Setup</span>
-                <span class="text-xs text-zinc-400">Schritt 2 von 3</span>
-            </div>
-
-            <div class="glass rounded-3xl p-5 shadow-2xl space-y-5">
-                <div class="text-center space-y-1">
-                    <h2 class="text-2xl font-extrabold text-white">Wer spielt mit?</h2>
-                    <p class="text-xs text-zinc-400">Tippe auf den Farbkreis zum Wechseln und benenne die Teams.</p>
-                </div>
-
-                <!-- Plus/Minus Auswahl (Min: 2, Max: 10) -->
-                <div class="flex items-center justify-center gap-5 py-1">
-                    <button id="btnSetupDec" type="button" aria-label="Weniger Teams"
-                        class="w-12 h-12 rounded-2xl bg-white/5 hover:bg-fuchsia-500/20 active:scale-90 border border-white/10 text-2xl font-bold text-white transition flex items-center justify-center">
-                        −
-                    </button>
-                    <div class="text-center min-w-[68px]">
-                        <span id="setupCount" class="text-4xl font-black tabular-nums bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent">2</span>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Teams</div>
-                    </div>
-                    <button id="btnSetupInc" type="button" aria-label="Mehr Teams"
-                        class="w-12 h-12 rounded-2xl bg-white/5 hover:bg-cyan-500/20 active:scale-90 border border-white/10 text-2xl font-bold text-white transition flex items-center justify-center">
-                        +
-                    </button>
-                </div>
-
-                <!-- Liste der Teams -->
-                <div id="setupTeamList" class="flex flex-col gap-2.5 max-h-[340px] overflow-y-auto pr-0.5">
-                    <!-- Per JS gerendert -->
-                </div>
-            </div>
-        </div>
-
-        <!-- Unten: Zurück & Los geht's! -->
-        <div class="flex items-center gap-3 pt-2">
-            <button id="btnSetupBack" type="button"
-                class="px-5 py-4 rounded-2xl font-bold text-sm text-zinc-200 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 transition">
-                Zurück
-            </button>
-            <button id="btnSetupStartGame" type="button"
-                class="flex-1 py-4 px-6 rounded-2xl font-extrabold text-lg text-white bg-gradient-to-r from-violet-600 via-cyan-500 to-emerald-500 hover:brightness-110 active:scale-[0.98] transition shadow-xl shadow-cyan-500/25 flex items-center justify-center gap-2">
-                <span>🎉</span> Los geht’s!
-            </button>
-        </div>
-    </section>
-
-    <!-- ==================== ANSICHT 3: HAUPTSPIEL (MAIN GAME VIEW) ==================== -->
-    <div id="viewGame" class="hidden w-full flex-1 flex-col">
-
-        <!-- Sticky Header -->
-        <header class="sticky top-0 z-40 w-full glass border-x-0 border-t-0 border-b border-white/10 px-3 py-2.5">
-            <div class="max-w-md mx-auto flex items-center justify-between gap-2">
-                <!-- Links: Setup Button -->
-                <button id="btnGameSetup" type="button"
-                    class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-xs font-bold text-zinc-200 transition flex items-center gap-1 shrink-0">
-                    <span>⚙️</span> Setup
-                </button>
-
-                <!-- Mitte: Titel -->
-                <div class="font-extrabold text-sm sm:text-base tracking-tight bg-gradient-to-r from-violet-300 via-cyan-300 to-fuchsia-400 bg-clip-text text-transparent truncate">
-                    BeatQuiz QR
-                </div>
-
-                <!-- Rechts: Musik-Schalter & kleiner Lautstärkeregler -->
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button id="btnBgmToggle" type="button" title="Quiz-Hintergrundmusik an/aus"
-                        class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 flex items-center justify-center text-base transition">
-                        <span id="bgmIcon">🔇</span>
-                    </button>
-                    <input id="bgmVolume" type="range" min="0" max="0.4" step="0.01" value="0.15" aria-label="Lautstärke Hintergrundmusik"
-                        class="w-14 sm:w-16 accent-cyan-400 cursor-pointer h-1.5 bg-white/10 rounded-lg">
-                </div>
-            </div>
-        </header>
-
-        <!-- Hauptinhalt -->
-        <main class="w-full max-w-md mx-auto px-4 py-5 flex flex-col gap-5 flex-1">
-
-            <!-- 1. QR-Code Scanner & Eingabe -->
-            <section class="glass rounded-3xl p-4 shadow-xl space-y-3.5">
-                <div class="flex gap-2">
-                    <button id="btnScanStart" type="button"
-                        class="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-sm text-white bg-gradient-to-r from-violet-600 to-cyan-500 hover:brightness-110 active:scale-[0.98] transition shadow-lg shadow-violet-500/20 flex items-center justify-center gap-2">
-                        <span>📷</span> QR-Code scannen
-                    </button>
-                    <button id="btnScanStop" type="button"
-                        class="hidden py-3.5 px-4 rounded-2xl font-bold text-sm text-pink-200 bg-pink-500/20 hover:bg-pink-500/30 active:scale-95 border border-pink-500/30 transition">
-                        Kamera stoppen
-                    </button>
-                </div>
-
-                <!-- Kamera-Container -->
-                <div id="scannerContainer" class="hidden rounded-2xl overflow-hidden bg-black/60 border border-white/10 p-1">
-                    <div id="qrReader" class="w-full"></div>
-                </div>
-
-                <!-- Manuelle Suche / Spotify-URL -->
-                <form id="manualForm" class="flex gap-2">
-                    <input id="manualInput" type="text" placeholder="Spotify-Link oder Songtitel eingeben…"
-                        class="flex-1 min-w-0 bg-[#0f1117] border border-white/10 focus:border-cyan-400/70 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none transition">
-                    <button type="submit"
-                        class="px-4 py-2.5 rounded-xl font-bold text-sm bg-white/10 hover:bg-white/15 active:scale-95 border border-white/10 text-white transition shrink-0">
-                        Laden
-                    </button>
-                </form>
-
-                <!-- Demo-Songs zum sofortigen Testen -->
-                <div class="space-y-1.5">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Demo-Songs testen</div>
-                    <div id="demoButtons" class="flex flex-wrap gap-1.5">
-                        <!-- Per JS befüllt -->
-                    </div>
-                </div>
-            </section>
-
-            <!-- 2. Blind-Modus Vinyl-Player -->
-            <section id="playerCard" class="glass rounded-3xl p-5 shadow-2xl flex flex-col items-center gap-4 text-center">
-                <!-- Status-Badge -->
-                <div id="playerStatus" class="text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-400">
-                    Bereit für den nächsten Song
-                </div>
-
-                <!-- Vinyl + 30s Countdown-Ring -->
-                <div class="relative w-44 h-44 flex items-center justify-center">
-                    <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 120 120">
-                        <circle cx="60" cy="60" r="54" stroke="rgba(255,255,255,0.08)" stroke-width="5" fill="none" />
-                        <circle id="timerRing" cx="60" cy="60" r="54" stroke="url(#ringGrad)" stroke-width="5" stroke-linecap="round" fill="none"
-                            stroke-dasharray="339.29" stroke-dashoffset="0" class="transition-all duration-200" />
-                        <defs>
-                            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#8b5cf6" />
-                                <stop offset="50%" stop-color="#06b6d4" />
-                                <stop offset="100%" stop-color="#ec4899" />
-                            </linearGradient>
-                        </defs>
-                    </svg>
-
-                    <div id="playerVinyl" class="vinyl-disc w-36 h-36 rounded-full animate-vinyl-play paused-anim flex items-center justify-center">
-                        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-violet-500 via-cyan-500 to-fuchsia-500 flex items-center justify-center border-2 border-[#0f1117] z-10 overflow-hidden shadow-inner">
-                            <span id="vinylIcon" class="text-xl font-black text-white select-none">?</span>
-                            <img id="vinylCover" alt="Cover" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('vinylIcon').classList.remove('hidden');">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Großer 30-Sekunden-Countdown -->
-                <div class="flex flex-col items-center gap-0.5">
-                    <div id="timerText" class="text-4xl font-black tabular-nums tracking-tight text-white">0:30</div>
-                    <div class="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Sekunden Hörprobe</div>
-                </div>
-
-                <!-- Song-Info (im Blind-Modus verdeckt) -->
-                <div class="w-full bg-[#0f1117]/80 border border-white/10 rounded-2xl p-3.5 space-y-1">
-                    <div id="songTitle" class="text-lg font-extrabold text-white truncate">???</div>
-                    <div id="songArtist" class="text-sm font-medium text-cyan-300 truncate">???</div>
-                    <div id="songYear" class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-zinc-300">Jahr: ???</div>
-                </div>
-
-                <!-- Fallback-Button für Spotify (maskiert, verrät Titel nicht) -->
-                <a id="spotifyFallbackBtn" href="#" target="_blank" rel="noopener noreferrer"
-                    class="hidden w-full py-3 px-4 rounded-2xl font-bold text-sm text-emerald-100 bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-500/40 transition flex items-center justify-center gap-2">
-                    <span>🎧</span> Trotzdem in Spotify öffnen
-                </a>
-
-                <!-- Player-Buttons -->
-                <div class="w-full grid grid-cols-3 gap-2">
-                    <button id="btnPlayPause" type="button" disabled
-                        class="py-3.5 px-2 rounded-2xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-violet-600 to-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 active:scale-95 transition flex flex-col items-center justify-center gap-0.5">
-                        <span id="playPauseIcon" class="text-base">▶</span>
-                        <span id="playPauseLabel">Abspielen</span>
-                    </button>
-                    <button id="btnReveal" type="button" disabled
-                        class="py-3.5 px-2 rounded-2xl font-bold text-xs sm:text-sm text-amber-100 bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-40 disabled:cursor-not-allowed border border-amber-500/30 active:scale-95 transition flex flex-col items-center justify-center gap-0.5">
-                        <span class="text-base">👁</span>
-                        <span>Auflösen</span>
-                    </button>
-                    <button id="btnNext" type="button"
-                        class="py-3.5 px-2 rounded-2xl font-bold text-xs sm:text-sm text-zinc-100 bg-white/10 hover:bg-white/15 border border-white/10 active:scale-95 transition flex flex-col items-center justify-center gap-0.5">
-                        <span class="text-base">⏭</span>
-                        <span>Nächster</span>
-                    </button>
-                </div>
-            </section>
-
-            <!-- 3. Punktestand-Panel (Scoreboard) -->
-            <section class="glass rounded-3xl p-4 shadow-xl space-y-3.5">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-                        <span>🏆</span> Punktestand
-                    </h2>
-                    <button id="btnAddTeamInGame" type="button"
-                        class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-xs font-bold text-cyan-300 transition">
-                        + Team hinzufügen
-                    </button>
-                </div>
-
-                <div id="scoreboardList" class="flex flex-col gap-2.5">
-                    <!-- Per JS gerendert -->
-                </div>
-            </section>
-
-        </main>
-
-        <footer class="text-center text-[11px] text-zinc-600 pb-6 pt-2">
-            BeatQuiz QR • Läuft direkt im Browser
-        </footer>
+      </div>
     </div>
 
-    <!-- Verstecktes Audio-Element für 30s-Hörproben -->
-    <audio id="previewAudio" preload="none" playsinline></audio>
+    <!-- Fester Scan-Button unten (kein Scrollen!) -->
+    <div class="bottom-bar">
+      <button class="btn btn-primary" onclick="openScanner()">📷 Nächste Karte scannen</button>
+    </div>
+  </section>
 
-    <script>
-        (() => {
-            'use strict';
+  <!-- VOLLBILD KAMERA-OVERLAY -->
+  <div id="scanner-modal" class="scanner-modal">
+    <div class="scanner-modal-inner">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 style="margin:0;">QR-Code scannen</h3>
+        <button class="btn btn-ghost" style="padding:8px 14px;" onclick="closeScanner()">✕ Schließen</button>
+      </div>
+      <div id="qr-reader"></div>
+      <p id="scanner-hint" style="margin:0; font-size:0.9rem; color:var(--muted);">Halte die Karte vor die Kamera. Das Fenster schließt sich nach dem Scan automatisch.</p>
+      <div class="manual-row">
+        <input id="manual-input" type="text" placeholder="Oder Spotify-Link / Song eingeben..." />
+        <button class="btn btn-primary" style="padding:10px 14px;" onclick="handleManualSubmit()">Los</button>
+      </div>
+    </div>
+  </div>
 
-            // ---------- Konstanten ----------
-            const STORAGE_KEY = 'beatquiz_qr_state_v2';
-            const PREVIEW_SECONDS = 30;
-            const RING_CIRCUMFERENCE = 2 * Math.PI * 54; // ~339.29
-            const TEAM_COLORS = [
-                '#8b5cf6', // Violett
-                '#06b6d4', // Cyan
-                '#ec4899', // Magenta
-                '#10b981', // Smaragd
-                '#f59e0b', // Amber
-                '#3b82f6', // Blau
-                '#f43f5e', // Rose
-                '#a855f7'  // Lila
-            ];
+  <audio id="audio-player" playsinline></audio>
 
-            const DEMO_SONGS = [
-                { label: 'Blinding Lights', query: 'The Weeknd Blinding Lights' },
-                { label: 'Take On Me', query: 'a-ha Take On Me' },
-                { label: 'Dancing Queen', query: 'ABBA Dancing Queen' },
-                { label: 'Shake It Off', query: 'Taylor Swift Shake It Off' },
-                { label: '99 Luftballons', query: 'Nena 99 Luftballons' }
-            ];
+  <script>
+    const COLORS = ['#7c3aed', '#ec4899', '#10b981', '#f59e0b', '#3b82f6', '#ef4444', '#14b8a6', '#f97316'];
+    const STORAGE_KEY = 'beatquiz_qr_state_v2';
+    const PREVIEW_SECONDS = 30;
 
-            // ---------- App-Zustand ----------
-            let teams = [
-                { name: 'Team 1', score: 0, color: TEAM_COLORS[0] },
-                { name: 'Team 2', score: 0, color: TEAM_COLORS[1] }
-            ];
-            let setupDraft = [];
-            let currentSong = null; // { title, artist, year, cover, previewUrl, spotifyUrl, revealed }
-            let countdownTimer = null;
-            let remainingSeconds = PREVIEW_SECONDS;
-            let isPreviewPlaying = false;
-            let html5QrCode = null;
-            let isScannerRunning = false;
-            let toastTimeout = null;
+    let state = {
+      teams: [
+        { id: 1, name: 'Team 1', score: 0, color: COLORS[0] },
+        { id: 2, name: 'Team 2', score: 0, color: COLORS[1] }
+      ]
+    };
 
-            // ---------- DOM-Elemente ----------
-            const toastEl = document.getElementById('toast');
-            const viewLanding = document.getElementById('viewLanding');
-            const viewSetup = document.getElementById('viewSetup');
-            const viewGame = document.getElementById('viewGame');
+    let currentTrack = null;
+    let isRevealed = false;
+    let timerInterval = null;
+    let remainingTime = PREVIEW_SECONDS;
+    let html5QrCode = null;
+    let scannerRunning = false;
 
-            const btnLandingStart = document.getElementById('btnLandingStart');
-            const btnLandingResume = document.getElementById('btnLandingResume');
+    const audio = document.getElementById('audio-player');
 
-            const btnSetupDec = document.getElementById('btnSetupDec');
-            const btnSetupInc = document.getElementById('btnSetupInc');
-            const setupCount = document.getElementById('setupCount');
-            const setupTeamList = document.getElementById('setupTeamList');
-            const btnSetupBack = document.getElementById('btnSetupBack');
-            const btnSetupStartGame = document.getElementById('btnSetupStartGame');
+    /* ---------- PERSISTENCE ---------- */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.teams) && parsed.teams.length > 0) {
+            state = parsed;
+            document.getElementById('btn-continue').style.display = 'inline-flex';
+          }
+        }
+      } catch (e) {}
+    }
 
-            const btnGameSetup = document.getElementById('btnGameSetup');
-            const btnBgmToggle = document.getElementById('btnBgmToggle');
-            const bgmIcon = document.getElementById('bgmIcon');
-            const bgmVolume = document.getElementById('bgmVolume');
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
 
-            const btnScanStart = document.getElementById('btnScanStart');
-            const btnScanStop = document.getElementById('btnScanStop');
-            const scannerContainer = document.getElementById('scannerContainer');
-            const manualForm = document.getElementById('manualForm');
-            const manualInput = document.getElementById('manualInput');
-            const demoButtons = document.getElementById('demoButtons');
+    /* ---------- NAVIGATION ---------- */
+    function goToScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      if (name === 'setup') renderSetup();
+      if (name === 'game') renderScoreboard();
+      if (name !== 'game') closeScanner();
+    }
 
-            const playerStatus = document.getElementById('playerStatus');
-            const playerVinyl = document.getElementById('playerVinyl');
-            const vinylIcon = document.getElementById('vinylIcon');
-            const vinylCover = document.getElementById('vinylCover');
-            const timerRing = document.getElementById('timerRing');
-            const timerText = document.getElementById('timerText');
-            const songTitle = document.getElementById('songTitle');
-            const songArtist = document.getElementById('songArtist');
-            const songYear = document.getElementById('songYear');
-            const spotifyFallbackBtn = document.getElementById('spotifyFallbackBtn');
-            const btnPlayPause = document.getElementById('btnPlayPause');
-            const playPauseIcon = document.getElementById('playPauseIcon');
-            const playPauseLabel = document.getElementById('playPauseLabel');
-            const btnReveal = document.getElementById('btnReveal');
-            const btnNext = document.getElementById('btnNext');
+    function startGame() {
+      saveState();
+      goToScreen('game');
+    }
 
-            const scoreboardList = document.getElementById('scoreboardList');
-            const btnAddTeamInGame = document.getElementById('btnAddTeamInGame');
-            const previewAudio = document.getElementById('previewAudio');
+    /* ---------- TEAM SETUP ---------- */
+    function changeTeamCount(delta) {
+      const next = state.teams.length + delta;
+      if (next < 1 || next > 12) return;
+      if (delta > 0) {
+        state.teams.push({
+          id: Date.now() + Math.random(),
+          name: 'Team ' + next,
+          score: 0,
+          color: COLORS[(next - 1) % COLORS.length]
+        });
+      } else {
+        state.teams.pop();
+      }
+      saveState();
+      renderSetup();
+    }
 
-            // ---------- Hilfsfunktionen ----------
-            function showToast(msg, duration = 3000) {
-                if (!toastEl) return;
-                toastEl.textContent = msg;
-                toastEl.classList.remove('hidden');
-                clearTimeout(toastTimeout);
-                toastTimeout = setTimeout(() => {
-                    toastEl.classList.add('hidden');
-                }, duration);
+    function cycleColor(idx) {
+      const cur = COLORS.indexOf(state.teams[idx].color);
+      state.teams[idx].color = COLORS[(cur + 1) % COLORS.length];
+      saveState();
+      renderSetup();
+      renderScoreboard();
+    }
+
+    function renderSetup() {
+      document.getElementById('setup-team-count').textContent = state.teams.length;
+      const list = document.getElementById('setup-team-list');
+      list.innerHTML = '';
+      state.teams.forEach((team, idx) => {
+        const row = document.createElement('div');
+        row.className = 'team-setup-row';
+        row.innerHTML = `
+          <div class="color-dot" style="background:${team.color}" title="Farbe wechseln" onclick="cycleColor(${idx})"></div>
+          <input class="team-name-input" type="text" value="${escapeHtml(team.name)}" oninput="updateTeamName(${idx}, this.value)" />
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function updateTeamName(idx, val) {
+      state.teams[idx].name = val;
+      saveState();
+      renderScoreboard();
+    }
+
+    function addTeamInline() {
+      changeTeamCount(1);
+      renderScoreboard();
+    }
+
+    function removeTeam(idx) {
+      if (state.teams.length <= 1) return;
+      state.teams.splice(idx, 1);
+      saveState();
+      renderScoreboard();
+    }
+
+    function adjustScore(idx, delta) {
+      state.teams[idx].score = Math.max(0, state.teams[idx].score + delta);
+      saveState();
+      renderScoreboard();
+    }
+
+    function resetScores() {
+      state.teams.forEach(t => t.score = 0);
+      saveState();
+      renderScoreboard();
+    }
+
+    function renderScoreboard() {
+      const maxScore = Math.max(...state.teams.map(t => t.score), 0);
+      const list = document.getElementById('team-list');
+      const pointBtns = document.getElementById('point-buttons');
+      list.innerHTML = '';
+      pointBtns.innerHTML = '';
+
+      state.teams.forEach((team, idx) => {
+        const isLeader = maxScore > 0 && team.score === maxScore;
+        const card = document.createElement('div');
+        card.className = 'team-card' + (isLeader ? ' leader' : '');
+        card.style.borderLeftColor = team.color;
+        card.innerHTML = `
+          <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
+            <span>${isLeader ? '👑' : ''}</span>
+            <input class="team-name-input" style="font-size:0.98rem;" value="${escapeHtml(team.name)}" oninput="updateTeamName(${idx}, this.value)" />
+          </div>
+          <div class="team-score-controls">
+            <button class="score-btn" onclick="adjustScore(${idx}, -1)">−</button>
+            <span class="score-num">${team.score}</span>
+            <button class="score-btn plus" onclick="adjustScore(${idx}, 1)">+</button>
+          </div>
+        `;
+        list.appendChild(card);
+
+        const pBtn = document.createElement('button');
+        pBtn.className = 'btn btn-green';
+        pBtn.style.padding = '10px 14px';
+        pBtn.style.background = team.color;
+        pBtn.textContent = `+1 ${team.name}`;
+        pBtn.onclick = () => {
+          adjustScore(idx, 1);
+          playEffect('win');
+          nextCardScan();
+        };
+        pointBtns.appendChild(pBtn);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[s]);
+    }
+
+    /* ---------- QR SCANNER OVERLAY ---------- */
+    async function openScanner() {
+      stopPlayback();
+      const modal = document.getElementById('scanner-modal');
+      const hint = document.getElementById('scanner-hint');
+      modal.classList.add('open');
+      hint.textContent = 'Kamera wird gestartet…';
+
+      if (!html5QrCode) {
+        html5QrCode = new Html5Qrcode('qr-reader');
+      }
+
+      try {
+        await html5QrCode.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 240, height: 240 } },
+          onScanSuccess,
+          () => {}
+        );
+        scannerRunning = true;
+        hint.textContent = 'Halte den QR-Code der Karte in den Rahmen.';
+      } catch (err) {
+        scannerRunning = false;
+        hint.textContent = 'Kamera konnte nicht gestartet werden. Bitte Zugriff erlauben oder unten manuell eingeben.';
+      }
+    }
+
+    async function closeScanner() {
+      const modal = document.getElementById('scanner-modal');
+      modal.classList.remove('open');
+      if (html5QrCode && scannerRunning) {
+        try {
+          await html5QrCode.stop();
+        } catch (e) {}
+        scannerRunning = false;
+      }
+    }
+
+    function nextCardScan() {
+      document.getElementById('resolve-box').classList.remove('show');
+      openScanner();
+    }
+
+    async function onScanSuccess(decodedText) {
+      await closeScanner();
+      handleScannedValue(decodedText);
+    }
+
+    function handleManualSubmit() {
+      const val = document.getElementById('manual-input').value.trim();
+      if (!val) return;
+      document.getElementById('manual-input').value = '';
+      closeScanner();
+      handleScannedValue(val);
+    }
+
+    async function handleScannedValue(text) {
+      setStatus('Song wird gesucht…');
+      resetPlayerUI();
+
+      // Spotify-Link über oEmbed auflösen
+      if (text.includes('spotify.com')) {
+        try {
+          const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(text)}`);
+          if (res.ok) {
+            const data = await res.json();
+            const query = data.title || '';
+            if (query) {
+              await loadTrackByQuery(query);
+              return;
             }
+          }
+        } catch (e) {}
+      }
 
-            function escapeHtmlAttr(str) {
-                return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            }
+      // Sonst direkt als Suchbegriff versuchen
+      await loadTrackByQuery(text.replace(/https?:\/\/\S+/g, '').trim() || text);
+    }
 
-            // ---------- LocalStorage (vollständig abgesichert) ----------
-            function hasValidSavedGame() {
-                try {
-                    const raw = localStorage.getItem(STORAGE_KEY);
-                    if (!raw) return false;
-                    const parsed = JSON.parse(raw);
-                    return Array.isArray(parsed) && parsed.length > 0 && parsed[0] && typeof parsed[0].name === 'string';
-                } catch (e) {
-                    return false;
-                }
-            }
+    /* ---------- ITUNES 30s PREVIEW ---------- */
+    async function loadTrackByQuery(query) {
+      resetPlayerUI();
+      setStatus('Lade 30-Sekunden-Hörprobe…');
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=1`);
+        const data = await res.json();
+        if (!data.results || data.results.length === 0 || !data.results[0].previewUrl) {
+          setStatus('Keine 30s-Hörprobe gefunden. Bitte erneut versuchen.');
+          return;
+        }
+        const t = data.results[0];
+        currentTrack = {
+          title: t.trackName,
+          artist: t.artistName,
+          cover: (t.artworkUrl100 || '').replace('100x100', '400x400'),
+          previewUrl: t.previewUrl,
+          year: t.releaseDate ? t.releaseDate.slice(0, 4) : ''
+        };
+        audio.src = currentTrack.previewUrl;
+        document.getElementById('track-title').textContent = 'Geheimer Song geladen';
+        document.getElementById('track-artist').textContent = 'Hört genau hin & ratet!';
+        document.getElementById('btn-play-pause').disabled = false;
+        document.getElementById('btn-reveal').disabled = false;
+        startPlayback();
+      } catch (e) {
+        setStatus('Fehler beim Laden der Hörprobe.');
+      }
+    }
 
-            function loadState() {
-                try {
-                    const raw = localStorage.getItem(STORAGE_KEY);
-                    if (!raw) return;
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        teams = parsed.map((t, i) => ({
-                            name: (t && typeof t.name === 'string' && t.name.trim()) ? t.name.trim() : `Team ${i + 1}`,
-                            score: (t && Number.isFinite(t.score)) ? t.score : 0,
-                            color: (t && typeof t.color === 'string') ? t.color : TEAM_COLORS[i % TEAM_COLORS.length]
-                        }));
-                    }
-                } catch (e) {
-                    console.warn('localStorage load failed:', e);
-                }
-            }
+    function resetPlayerUI() {
+      stopPlayback();
+      isRevealed = false;
+      remainingTime = PREVIEW_SECONDS;
+      updateTimerUI();
+      document.getElementById('vinyl-cover').style.display = 'none';
+      document.getElementById('vinyl-center').style.display = 'flex';
+      document.getElementById('resolve-box').classList.remove('show');
+    }
 
-            function saveState() {
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(teams));
-                } catch (e) {
-                    console.warn('localStorage save failed:', e);
-                }
-            }
+    function setStatus(msg) {
+      document.getElementById('status-msg').textContent = msg;
+    }
 
-            // ---------- Web Audio API: Dezente Quiz-Hintergrundmusik & SFX ----------
-            let audioCtx = null;
-            let bgmMasterGain = null;
-            let bgmEnabled = false;
-            let bgmLoopTimer = null;
-            let bgmStep = 0;
+    function startPlayback() {
+      if (!currentTrack) return;
+      duckMusic(true);
+      audio.play().catch(() => {});
+      document.getElementById('vinyl').classList.add('playing');
+      document.getElementById('btn-play-pause').textContent = '⏸ Pause';
+      setStatus('30 Sekunden laufen…');
 
-            function ensureAudioContext() {
-                try {
-                    if (!audioCtx) {
-                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                        if (!AudioCtx) return null;
-                        audioCtx = new AudioCtx();
-                        bgmMasterGain = audioCtx.createGain();
-                        bgmMasterGain.gain.value = 0;
-                        bgmMasterGain.connect(audioCtx.destination);
-                    }
-                    if (audioCtx.state === 'suspended') {
-                        audioCtx.resume().catch(() => {});
-                    }
-                    return audioCtx;
-                } catch (e) {
-                    return null;
-                }
-            }
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        remainingTime = Math.max(0, remainingTime - 0.2);
+        updateTimerUI();
+        if (remainingTime <= 0) {
+          stopPlayback();
+          playEffect('timeout');
+          setStatus('Zeit um! Jetzt auflösen.');
+        }
+      }, 200);
+    }
 
-            function updateBgmGain(ducked = false) {
-                try {
-                    if (!audioCtx || !bgmMasterGain) return;
-                    const target = (bgmEnabled && !ducked) ? parseFloat(bgmVolume.value || '0.15') : 0;
-                    const now = audioCtx.currentTime;
-                    bgmMasterGain.gain.cancelScheduledValues(now);
-                    bgmMasterGain.gain.setValueAtTime(bgmMasterGain.gain.value, now);
-                    bgmMasterGain.gain.linearRampToValueAtTime(target, now + 0.35);
-                } catch (e) {}
-            }
+    function stopPlayback() {
+      clearInterval(timerInterval);
+      audio.pause();
+      document.getElementById('vinyl').classList.remove('playing');
+      document.getElementById('btn-play-pause').textContent = '▶ Abspielen';
+      duckMusic(false);
+    }
 
-            // Warmer, ruhiger Marimba-/E-Piano-Ton
-            function playMarimbaNote(freq, duration = 0.55) {
-                try {
-                    if (!audioCtx || !bgmMasterGain || !bgmEnabled) return;
-                    const now = audioCtx.currentTime;
-                    const osc = audioCtx.createOscillator();
-                    const osc2 = audioCtx.createOscillator();
-                    const noteGain = audioCtx.createGain();
+    function togglePlayPause() {
+      if (!currentTrack) return;
+      if (audio.paused) {
+        if (remainingTime <= 0) remainingTime = PREVIEW_SECONDS;
+        startPlayback();
+      } else {
+        stopPlayback();
+        setStatus('Pausiert');
+      }
+    }
 
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now);
+    function updateTimerUI() {
+      const pct = (remainingTime / PREVIEW_SECONDS) * 100;
+      document.getElementById('timer-fill').style.width = pct + '%';
+      document.getElementById('timer-text').textContent = Math.ceil(remainingTime) + 's';
+    }
 
-                    osc2.type = 'triangle';
-                    osc2.frequency.setValueAtTime(freq * 2, now);
+    function revealTrack() {
+      if (!currentTrack) return;
+      isRevealed = true;
+      stopPlayback();
+      playEffect('reveal');
+      const yearText = currentTrack.year ? ` (${currentTrack.year})` : '';
+      document.getElementById('track-title').textContent = currentTrack.title + yearText;
+      document.getElementById('track-artist').textContent = currentTrack.artist;
+      if (currentTrack.cover) {
+        const img = document.getElementById('vinyl-cover');
+        img.src = currentTrack.cover;
+        img.style.display = 'block';
+        document.getElementById('vinyl-center').style.display = 'none';
+      }
+      setStatus('Aufgelöst! Punkte vergeben & direkt nächste Karte scannen.');
+      document.getElementById('resolve-box').classList.add('show');
+    }
 
-                    const subGain = audioCtx.createGain();
-                    subGain.gain.value = 0.18;
+    /* ---------- DEZENTE QUIZ-HINTERGRUNDMUSIK (WEB AUDIO) ---------- */
+    let audioCtx = null;
+    let musicOn = false;
+    let musicTimer = null;
+    let musicGain = null;
+    let targetVol = 0.25;
+    let noteStep = 0;
 
-                    noteGain.gain.setValueAtTime(0.0001, now);
-                    noteGain.gain.linearRampToValueAtTime(0.28, now + 0.015);
-                    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    function initAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        musicGain = audioCtx.createGain();
+        musicGain.gain.value = targetVol * 0.16;
+        musicGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
 
-                    osc.connect(noteGain);
-                    osc2.connect(subGain);
-                    subGain.connect(noteGain);
-                    noteGain.connect(bgmMasterGain);
+    function toggleMusic() {
+      initAudioCtx();
+      musicOn = !musicOn;
+      document.getElementById('btn-music').textContent = musicOn ? '🎵' : '🔇';
+      if (musicOn) {
+        const notes = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23];
+        clearInterval(musicTimer);
+        musicTimer = setInterval(() => {
+          if (!musicOn || !audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = notes[noteStep % notes.length];
+          noteStep++;
+          const now = audioCtx.currentTime;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.exponentialRampToValueAtTime(0.35, now + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(g);
+          g.connect(musicGain);
+          osc.start(now);
+          osc.stop(now + 0.48);
+        }, 520);
+      } else {
+        clearInterval(musicTimer);
+      }
+    }
 
-                    osc.start(now);
-                    osc2.start(now);
-                    osc.stop(now + duration + 0.05);
-                    osc2.stop(now + duration + 0.05);
-                } catch (e) {}
-            }
+    function setMusicVolume(v) {
+      targetVol = parseFloat(v);
+      if (musicGain && audioCtx) {
+        musicGain.gain.setTargetAtTime(targetVol * 0.16, audioCtx.currentTime, 0.1);
+      }
+    }
 
-            // Sanfte Quizshow-Akkordfolge (Cadd9 - Am7 - Fmaj7 - G6)
-            const QUIZ_SEQUENCE = [
-                261.63, 329.63, 392.00, 587.33,
-                220.00, 261.63, 329.63, 392.00,
-                174.61, 220.00, 261.63, 329.63,
-                196.00, 246.94, 293.66, 329.63
-            ];
+    function duckMusic(active) {
+      if (!musicGain || !audioCtx) return;
+      const g = active ? 0.002 : targetVol * 0.16;
+      musicGain.gain.setTargetAtTime(g, audioCtx.currentTime, 0.15);
+    }
 
-            function startBgm() {
-                const ctx = ensureAudioContext();
-                if (!ctx) {
-                    showToast('Audio wird von diesem Browser nicht unterstützt.');
-                    return;
-                }
-                bgmEnabled = true;
-                bgmIcon.textContent = '🎵';
-                updateBgmGain(isPreviewPlaying);
+    function playEffect(type) {
+      initAudioCtx();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.08, now);
+      if (type === 'win') {
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now); osc.stop(now + 0.36);
+      } else if (type === 'reveal') {
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(554.37, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now); osc.stop(now + 0.3);
+      } else {
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.setValueAtTime(220, now + 0.15);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.start(now); osc.stop(now + 0.42);
+      }
+    }
 
-                if (bgmLoopTimer) clearInterval(bgmLoopTimer);
-                bgmLoopTimer = setInterval(() => {
-                    if (!bgmEnabled || isPreviewPlaying) return;
-                    const freq = QUIZ_SEQUENCE[bgmStep % QUIZ_SEQUENCE.length];
-                    playMarimbaNote(freq, 0.7);
-                    bgmStep++;
-                }, 480);
-            }
-
-            function stopBgm() {
-                bgmEnabled = false;
-                bgmIcon.textContent = '🔇';
-                updateBgmGain(true);
-                if (bgmLoopTimer) {
-                    clearInterval(bgmLoopTimer);
-                    bgmLoopTimer = null;
-                }
-            }
-
-            function playRevealSfx() {
-                try {
-                    const ctx = ensureAudioContext();
-                    if (!ctx) return;
-                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C-Dur Akkord
-                    notes.forEach((freq, i) => {
-                        const now = ctx.currentTime + i * 0.055;
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(freq, now);
-                        gain.gain.setValueAtTime(0.001, now);
-                        gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
-                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now);
-                        osc.stop(now + 0.6);
-                    });
-                } catch (e) {}
-            }
-
-            function playTimeUpSfx() {
-                try {
-                    const ctx = ensureAudioContext();
-                    if (!ctx) return;
-                    const tones = [440, 349.23];
-                    tones.forEach((freq, i) => {
-                        const now = ctx.currentTime + i * 0.16;
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.setValueAtTime(freq, now);
-                        gain.gain.setValueAtTime(0.001, now);
-                        gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
-                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now);
-                        osc.stop(now + 0.4);
-                    });
-                } catch (e) {}
-            }
-
-            btnBgmToggle.addEventListener('click', () => {
-                if (bgmEnabled) stopBgm();
-                else startBgm();
-            });
-            bgmVolume.addEventListener('input', () => {
-                if (bgmEnabled) updateBgmGain(isPreviewPlaying);
-            });
-
-            // ---------- View-Navigation ----------
-            function switchView(target) {
-                [viewLanding, viewSetup, viewGame].forEach(v => {
-                    v.classList.add('hidden');
-                    v.classList.remove('flex', 'view-enter');
-                });
-
-                if (target !== 'game') {
-                    stopScanner();
-                }
-
-                if (target === 'landing') {
-                    btnLandingResume.classList.toggle('hidden', !hasValidSavedGame());
-                    viewLanding.classList.remove('hidden');
-                    viewLanding.classList.add('flex', 'view-enter');
-                } else if (target === 'setup') {
-                    setupDraft = teams.map(t => ({ ...t }));
-                    while (setupDraft.length < 2) {
-                        setupDraft.push({
-                            name: `Team ${setupDraft.length + 1}`,
-                            score: 0,
-                            color: TEAM_COLORS[setupDraft.length % TEAM_COLORS.length]
-                        });
-                    }
-                    renderSetup();
-                    viewSetup.classList.remove('hidden');
-                    viewSetup.classList.add('flex', 'view-enter');
-                } else if (target === 'game') {
-                    renderScoreboard();
-                    viewGame.classList.remove('hidden');
-                    viewGame.classList.add('flex', 'view-enter');
-                }
-            }
-
-            // ---------- Setup View Logik ----------
-            function renderSetup() {
-                setupCount.textContent = setupDraft.length;
-                btnSetupDec.disabled = setupDraft.length <= 2;
-                btnSetupDec.classList.toggle('opacity-40', setupDraft.length <= 2);
-                btnSetupInc.disabled = setupDraft.length >= 10;
-                btnSetupInc.classList.toggle('opacity-40', setupDraft.length >= 10);
-
-                setupTeamList.innerHTML = '';
-                setupDraft.forEach((team, idx) => {
-                    const row = document.createElement('div');
-                    row.className = 'flex items-center gap-3 bg-[#0f1117]/80 border border-white/10 rounded-2xl p-2.5';
-                    row.innerHTML = `
-                        <button type="button" data-color-idx="${idx}" title="Farbe wechseln"
-                            class="w-8 h-8 rounded-full shrink-0 border-2 border-white/30 active:scale-90 transition shadow-md"
-                            style="background-color: ${escapeHtmlAttr(team.color)};"></button>
-                        <input type="text" data-name-idx="${idx}" value="${escapeHtmlAttr(team.name)}" placeholder="Team ${idx + 1}"
-                            class="flex-1 min-w-0 bg-transparent text-sm font-bold text-white focus:text-cyan-300 outline-none border-b border-transparent focus:border-cyan-400/60 py-1">
-                    `;
-                    setupTeamList.appendChild(row);
-                });
-
-                setupTeamList.querySelectorAll('[data-color-idx]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const i = parseInt(btn.dataset.colorIdx, 10);
-                        const cur = TEAM_COLORS.indexOf(setupDraft[i].color);
-                        setupDraft[i].color = TEAM_COLORS[(cur + 1) % TEAM_COLORS.length];
-                        renderSetup();
-                    });
-                });
-                setupTeamList.querySelectorAll('[data-name-idx]').forEach(input => {
-                    input.addEventListener('input', () => {
-                        const i = parseInt(input.dataset.nameIdx, 10);
-                        setupDraft[i].name = input.value;
-                    });
-                });
-            }
-
-            btnSetupDec.addEventListener('click', () => {
-                if (setupDraft.length <= 2) return;
-                setupDraft.pop();
-                renderSetup();
-            });
-            btnSetupInc.addEventListener('click', () => {
-                if (setupDraft.length >= 10) return;
-                setupDraft.push({
-                    name: `Team ${setupDraft.length + 1}`,
-                    score: 0,
-                    color: TEAM_COLORS[setupDraft.length % TEAM_COLORS.length]
-                });
-                renderSetup();
-            });
-            btnSetupBack.addEventListener('click', () => switchView('landing'));
-            btnSetupStartGame.addEventListener('click', () => {
-                ensureAudioContext();
-                teams = setupDraft.map((t, idx) => ({
-                    name: (t.name && t.name.trim()) ? t.name.trim() : `Team ${idx + 1}`,
-                    score: Number.isFinite(t.score) ? t.score : 0,
-                    color: t.color || TEAM_COLORS[idx % TEAM_COLORS.length]
-                }));
-                saveState();
-                switchView('game');
-            });
-
-            btnLandingStart.addEventListener('click', () => {
-                ensureAudioContext();
-                switchView('setup');
-            });
-            btnLandingResume.addEventListener('click', () => {
-                ensureAudioContext();
-                loadState();
-                switchView('game');
-            });
-            btnGameSetup.addEventListener('click', () => switchView('setup'));
-
-            // ---------- Scoreboard ----------
-            function renderScoreboard() {
-                const maxScore = Math.max(0, ...teams.map(t => t.score));
-                scoreboardList.innerHTML = '';
-
-                teams.forEach((team, idx) => {
-                    const isLeader = maxScore > 0 && team.score === maxScore;
-                    const card = document.createElement('div');
-                    card.className = 'flex items-center gap-2.5 bg-[#0f1117]/85 border border-white/10 rounded-2xl p-2.5 relative overflow-hidden';
-                    card.style.borderLeft = `4px solid ${team.color}`;
-
-                    card.innerHTML = `
-                        <div class="flex-1 min-w-0 flex items-center gap-1.5">
-                            ${isLeader ? '<span class="text-base shrink-0" title="Führendes Team">👑</span>' : ''}
-                            <input type="text" value="${escapeHtmlAttr(team.name)}" data-sb-name="${idx}"
-                                class="w-full min-w-0 bg-transparent text-sm font-bold text-white focus:text-cyan-300 outline-none border-b border-transparent focus:border-cyan-400/50 py-0.5 truncate">
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" data-sb-dec="${idx}" aria-label="Punkt abziehen"
-                                class="w-10 h-10 rounded-xl bg-white/5 hover:bg-pink-500/20 active:scale-90 border border-white/10 text-lg font-black text-white transition flex items-center justify-center">
-                                −
-                            </button>
-                            <span class="w-8 text-center text-lg font-black tabular-nums text-white">${team.score}</span>
-                            <button type="button" data-sb-inc="${idx}" aria-label="Punkt hinzufügen"
-                                class="w-10 h-10 rounded-xl bg-white/5 hover:bg-emerald-500/20 active:scale-90 border border-white/10 text-lg font-black text-white transition flex items-center justify-center">
-                                +
-                            </button>
-                            ${teams.length > 1 ? `
-                                <button type="button" data-sb-del="${idx}" title="Team löschen"
-                                    class="w-8 h-10 rounded-xl text-zinc-500 hover:text-pink-400 hover:bg-pink-500/10 flex items-center justify-center text-sm transition">
-                                    🗑
-                                </button>
-                            ` : ''}
-                        </div>
-                    `;
-                    scoreboardList.appendChild(card);
-                });
-
-                scoreboardList.querySelectorAll('[data-sb-name]').forEach(input => {
-                    input.addEventListener('change', () => {
-                        const i = parseInt(input.dataset.sbName, 10);
-                        teams[i].name = input.value.trim() || `Team ${i + 1}`;
-                        saveState();
-                    });
-                });
-                scoreboardList.querySelectorAll('[data-sb-inc]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const i = parseInt(btn.dataset.sbInc, 10);
-                        teams[i].score += 1;
-                        saveState();
-                        renderScoreboard();
-                    });
-                });
-                scoreboardList.querySelectorAll('[data-sb-dec]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const i = parseInt(btn.dataset.sbDec, 10);
-                        teams[i].score = Math.max(0, teams[i].score - 1);
-                        saveState();
-                        renderScoreboard();
-                    });
-                });
-                scoreboardList.querySelectorAll('[data-sb-del]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        if (teams.length <= 1) return;
-                        const i = parseInt(btn.dataset.sbDel, 10);
-                        teams.splice(i, 1);
-                        saveState();
-                        renderScoreboard();
-                    });
-                });
-            }
-
-            btnAddTeamInGame.addEventListener('click', () => {
-                if (teams.length >= 10) {
-                    showToast('Maximal 10 Teams möglich.');
-                    return;
-                }
-                teams.push({
-                    name: `Team ${teams.length + 1}`,
-                    score: 0,
-                    color: TEAM_COLORS[teams.length % TEAM_COLORS.length]
-                });
-                saveState();
-                renderScoreboard();
-            });
-
-            // ---------- Timer & Player UI ----------
-            function updateTimerUI(seconds) {
-                const clamped = Math.max(0, Math.min(PREVIEW_SECONDS, seconds));
-                const s = Math.ceil(clamped);
-                timerText.textContent = `0:${s < 10 ? '0' : ''}${s}`;
-                const offset = RING_CIRCUMFERENCE * (1 - clamped / PREVIEW_SECONDS);
-                timerRing.style.strokeDashoffset = `${offset}`;
-            }
-
-            function stopCountdown() {
-                if (countdownTimer) {
-                    clearInterval(countdownTimer);
-                    countdownTimer = null;
-                }
-            }
-
-            function startCountdown() {
-                stopCountdown();
-                countdownTimer = setInterval(() => {
-                    remainingSeconds -= 0.1;
-                    if (remainingSeconds <= 0) {
-                        remainingSeconds = 0;
-                        updateTimerUI(0);
-                        pausePreview();
-                        playTimeUpSfx();
-                        playerStatus.textContent = 'Zeit abgelaufen! Jetzt raten oder auflösen.';
-                    } else {
-                        updateTimerUI(remainingSeconds);
-                    }
-                }, 100);
-            }
-
-            function setVinylPlaying(playing) {
-                isPreviewPlaying = playing;
-                playerVinyl.classList.toggle('paused-anim', !playing);
-                playPauseIcon.textContent = playing ? '⏸' : '▶';
-                playPauseLabel.textContent = playing ? 'Pause' : 'Abspielen';
-                updateBgmGain(playing);
-            }
-
-            function playPreview() {
-                if (!currentSong || !currentSong.previewUrl) return;
-                ensureAudioContext();
-                if (remainingSeconds <= 0.1) {
-                    remainingSeconds = PREVIEW_SECONDS;
-                    try { previewAudio.currentTime = 0; } catch (e) {}
-                }
-                previewAudio.play().then(() => {
-                    setVinylPlaying(true);
-                    startCountdown();
-                    if (!currentSong.revealed) {
-                        playerStatus.textContent = 'Hörprobe läuft – Rate jetzt!';
-                    }
-                }).catch(() => {
-                    setVinylPlaying(false);
-                    showToast('Bitte tippe auf „Abspielen“, um die Hörprobe zu starten.');
-                });
-            }
-
-            function pausePreview() {
-                try { previewAudio.pause(); } catch (e) {}
-                stopCountdown();
-                setVinylPlaying(false);
-            }
-
-            previewAudio.addEventListener('ended', () => {
-                pausePreview();
-                remainingSeconds = 0;
-                updateTimerUI(0);
-                if (currentSong && !currentSong.revealed) {
-                    playerStatus.textContent = 'Hörprobe beendet – Jetzt auflösen!';
-                }
-            });
-
-            btnPlayPause.addEventListener('click', () => {
-                if (isPreviewPlaying) pausePreview();
-                else playPreview();
-            });
-
-            function resetPlayer() {
-                pausePreview();
-                currentSong = null;
-                remainingSeconds = PREVIEW_SECONDS;
-                updateTimerUI(PREVIEW_SECONDS);
-                songTitle.textContent = '???';
-                songArtist.textContent = '???';
-                songYear.textContent = 'Jahr: ???';
-                vinylCover.classList.add('hidden');
-                vinylIcon.classList.remove('hidden');
-                vinylIcon.textContent = '?';
-                spotifyFallbackBtn.classList.add('hidden');
-                btnPlayPause.disabled = true;
-                btnReveal.disabled = true;
-                playerStatus.textContent = 'Bereit für den nächsten Song';
-            }
-
-            btnReveal.addEventListener('click', () => {
-                if (!currentSong) return;
-                currentSong.revealed = true;
-                songTitle.textContent = currentSong.title || 'Unbekannter Titel';
-                songArtist.textContent = currentSong.artist || 'Unbekannter Interpret';
-                songYear.textContent = `Jahr: ${currentSong.year || '—'}`;
-                if (currentSong.cover) {
-                    vinylCover.src = currentSong.cover;
-                    vinylCover.classList.remove('hidden');
-                    vinylIcon.classList.add('hidden');
-                }
-                playerStatus.textContent = 'Aufgelöst! 🎉';
-                playRevealSfx();
-            });
-
-            btnNext.addEventListener('click', () => {
-                resetPlayer();
-                showToast('Bereit für den nächsten QR-Code oder Song!');
-            });
-
-            // ---------- Song-Suche (iTunes Search API & Spotify oEmbed) ----------
-            async function searchItunesPreview(query) {
-                const url = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&limit=1`;
-                const res = await fetch(url);
-                if (!res.ok) throw new Error('iTunes API Fehler');
-                const data = await res.json();
-                if (!data || !Array.isArray(data.results) || data.results.length === 0) {
-                    return null;
-                }
-                const track = data.results[0];
-                const year = track.releaseDate ? String(track.releaseDate).slice(0, 4) : '—';
-                return {
-                    title: track.trackName || query,
-                    artist: track.artistName || 'Unbekannt',
-                    year,
-                    cover: track.artworkUrl100 ? track.artworkUrl100.replace('100x100', '300x300') : '',
-                    previewUrl: track.previewUrl || ''
-                };
-            }
-
-            async function fetchSpotifyOembedTitle(spotifyUrl) {
-                try {
-                    const url = `https://open.spotify.com/oembed?url=${encodeURIComponent(spotifyUrl)}`;
-                    const res = await fetch(url);
-                    if (!res.ok) return null;
-                    const data = await res.json();
-                    if (data && data.title) {
-                        return data.title;
-                    }
-                } catch (e) {}
-                return null;
-            }
-
-            async function loadSongFromInput(rawInput, autoPlay = true) {
-                const input = (rawInput || '').trim();
-                if (!input) {
-                    showToast('Bitte gib einen Link oder Songtitel ein.');
-                    return;
-                }
-
-                resetPlayer();
-                playerStatus.textContent = 'Suche 30s-Hörprobe…';
-                const isSpotify = /open\.spotify\.com\/(intl-[a-z]+\/)?track\//i.test(input);
-                let searchQuery = input;
-                let spotifyUrl = isSpotify ? input : '';
-
-                try {
-                    if (isSpotify) {
-                        const oembedTitle = await fetchSpotifyOembedTitle(input);
-                        if (oembedTitle) {
-                            searchQuery = oembedTitle;
-                        } else {
-                            // Kein Titel über oEmbed abrufbar -> Fallback direkt anbieten
-                            spotifyFallbackBtn.href = spotifyUrl;
-                            spotifyFallbackBtn.classList.remove('hidden');
-                            playerStatus.textContent = 'Keine direkte Hörprobe gefunden';
-                            showToast('Hörprobe konnte nicht automatisch geladen werden. Nutze den Spotify-Button.');
-                            return;
-                        }
-                    }
-
-                    const result = await searchItunesPreview(searchQuery);
-                    if (result && result.previewUrl) {
-                        currentSong = {
-                            ...result,
-                            spotifyUrl,
-                            revealed: false
-                        };
-                        previewAudio.src = result.previewUrl;
-                        previewAudio.load();
-                        btnPlayPause.disabled = false;
-                        btnReveal.disabled = false;
-                        playerStatus.textContent = 'Song geladen (Blind-Modus)';
-                        if (spotifyUrl) {
-                            spotifyFallbackBtn.href = spotifyUrl;
-                            spotifyFallbackBtn.classList.add('hidden');
-                        }
-                        if (autoPlay) {
-                            playPreview();
-                        }
-                    } else {
-                        if (spotifyUrl) {
-                            spotifyFallbackBtn.href = spotifyUrl;
-                            spotifyFallbackBtn.classList.remove('hidden');
-                        }
-                        playerStatus.textContent = 'Keine 30s-Hörprobe verfügbar';
-                        showToast('Leider keine 30s-Hörprobe gefunden.');
-                    }
-                } catch (e) {
-                    if (spotifyUrl) {
-                        spotifyFallbackBtn.href = spotifyUrl;
-                        spotifyFallbackBtn.classList.remove('hidden');
-                    }
-                    playerStatus.textContent = 'Fehler beim Laden';
-                    showToast('Netzwerkfehler beim Laden des Songs.');
-                }
-            }
-
-            manualForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                ensureAudioContext();
-                loadSongFromInput(manualInput.value, true);
-            });
-
-            // Demo-Songs rendern
-            DEMO_SONGS.forEach(demo => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'px-3 py-1.5 rounded-xl bg-white/5 hover:bg-violet-500/25 active:scale-95 border border-white/10 text-xs font-semibold text-zinc-200 transition';
-                btn.textContent = `▶ ${demo.label}`;
-                btn.addEventListener('click', () => {
-                    ensureAudioContext();
-                    manualInput.value = demo.query;
-                    loadSongFromInput(demo.query, true);
-                });
-                demoButtons.appendChild(btn);
-            });
-
-            // ---------- QR-Code Scanner (html5-qrcode) ----------
-            async function startScanner() {
-                ensureAudioContext();
-                if (typeof Html5Qrcode === 'undefined') {
-                    showToast('QR-Scanner-Bibliothek konnte nicht geladen werden.');
-                    return;
-                }
-                if (isScannerRunning) return;
-
-                try {
-                    scannerContainer.classList.remove('hidden');
-                    btnScanStart.classList.add('hidden');
-                    btnScanStop.classList.remove('hidden');
-
-                    if (!html5QrCode) {
-                        html5QrCode = new Html5Qrcode('qrReader');
-                    }
-
-                    await html5QrCode.start(
-                        { facingMode: 'environment' },
-                        { fps: 10, qrbox: { width: 220, height: 220 } },
-                        (decodedText) => {
-                            stopScanner();
-                            manualInput.value = decodedText;
-                            showToast('QR-Code erkannt! Song wird geladen…');
-                            loadSongFromInput(decodedText, true);
-                        },
-                        () => { /* Ignoriere einzelne Scan-Fehler */ }
-                    );
-                    isScannerRunning = true;
-                } catch (err) {
-                    isScannerRunning = false;
-                    scannerContainer.classList.add('hidden');
-                    btnScanStart.classList.remove('hidden');
-                    btnScanStop.classList.add('hidden');
-                    showToast('Kamera konnte nicht gestartet werden (HTTPS & Berechtigung prüfen).', 4000);
-                }
-            }
-
-            async function stopScanner() {
-                if (!html5QrCode || !isScannerRunning) {
-                    scannerContainer.classList.add('hidden');
-                    btnScanStart.classList.remove('hidden');
-                    btnScanStop.classList.add('hidden');
-                    return;
-                }
-                try {
-                    await html5QrCode.stop();
-                } catch (e) {}
-                isScannerRunning = false;
-                scannerContainer.classList.add('hidden');
-                btnScanStart.classList.remove('hidden');
-                btnScanStop.classList.add('hidden');
-            }
-
-            btnScanStart.addEventListener('click', startScanner);
-            btnScanStop.addEventListener('click', stopScanner);
-
-            // ---------- Initialisierung ----------
-            loadState();
-            timerRing.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
-            updateTimerUI(PREVIEW_SECONDS);
-            switchView('landing');
-        })();
-    </script>
+    loadState();
+  </script>
 </body>
 </html>
-```

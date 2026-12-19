@@ -3,27 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>QR Beat Quiz</title>
-  <!-- Google Font: Inter für edle, klare Lesbarkeit -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <!-- html5-qrcode für die Smartphone-Rückkamera -->
+  <title>Beat Quiz – Silvester & Winter Edition</title>
+  <!-- html5-qrcode library for live camera QR scanning -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #07070c;
-      --bg-mid: #0d0b14;
-      --bg-warm: #120f10;
-      --surface: rgba(18, 16, 22, 0.78);
-      --surface-2: rgba(28, 24, 30, 0.82);
-      --gold-light: #f5d07a;
-      --gold: #d4a843;
+      --bg-1: #07070c;
+      --bg-2: #0d0b14;
+      --bg-3: #120f10;
+      --gold-light: #fef0c7;
+      --gold: #f5d07a;
+      --gold-rich: #d4a843;
       --amber: #f59e0b;
-      --amber-deep: #d97706;
-      --bronze: #78350f;
+      --bronze: #92400e;
       --text: #faf8f2;
-      --muted: #a8a29e;
+      --muted: #b8b0a0;
+      --glass: rgba(18, 16, 22, 0.78);
+      --glass-border: rgba(245, 208, 122, 0.22);
       --green: #10b981;
       --red: #ef4444;
       --radius: 20px;
@@ -43,10 +39,13 @@
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--text);
       min-height: 100vh;
+      background:
+        radial-gradient(circle at 82% 14%, rgba(245, 208, 122, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 16% 84%, rgba(245, 158, 11, 0.12) 0%, transparent 44%),
+        linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
       position: relative;
     }
 
@@ -54,93 +53,80 @@
       font-family: inherit;
     }
 
-    /* ---------- ANIMIERTER SILVESTER / CELEBRATION HINTERGRUND ---------- */
-    .bg-animated {
+    /* ---------- ANIMATED BACKGROUND LAYER ---------- */
+    .bg-layer {
       position: fixed;
       inset: 0;
-      z-index: 0;
       pointer-events: none;
+      z-index: 0;
       overflow: hidden;
-      background:
-        radial-gradient(circle at 80% 15%, rgba(245, 208, 122, 0.12) 0%, transparent 45%),
-        radial-gradient(circle at 18% 82%, rgba(217, 119, 6, 0.11) 0%, transparent 48%),
-        radial-gradient(circle at 50% 50%, rgba(120, 53, 15, 0.14) 0%, transparent 60%),
-        linear-gradient(155deg, var(--bg) 0%, var(--bg-mid) 52%, var(--bg-warm) 100%);
     }
 
-    .gold-orb {
+    .aura-orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(85px);
+      filter: blur(80px);
+      opacity: 0.28;
+      animation: breathe 11s ease-in-out infinite alternate;
       will-change: transform, opacity;
-      pointer-events: none;
-      mix-blend-mode: screen;
     }
 
-    .orb-1 {
-      width: min(82vw, 560px);
-      height: min(82vw, 560px);
-      background: radial-gradient(circle, rgba(245, 208, 122, 0.28) 0%, rgba(212, 168, 67, 0.08) 50%, transparent 72%);
-      top: -18%;
-      right: -14%;
-      opacity: 0.72;
-      animation: driftOrb1 14s ease-in-out infinite alternate;
+    .aura-orb.one {
+      width: 340px;
+      height: 340px;
+      top: -90px;
+      right: -80px;
+      background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
     }
 
-    .orb-2 {
-      width: min(76vw, 520px);
-      height: min(76vw, 520px);
-      background: radial-gradient(circle, rgba(217, 119, 6, 0.22) 0%, rgba(120, 53, 15, 0.08) 50%, transparent 72%);
-      bottom: -18%;
-      left: -14%;
-      opacity: 0.65;
-      animation: driftOrb2 17s ease-in-out infinite alternate;
+    .aura-orb.two {
+      width: 300px;
+      height: 300px;
+      bottom: -70px;
+      left: -80px;
+      background: radial-gradient(circle, var(--amber) 0%, transparent 70%);
+      animation-delay: -4s;
     }
 
-    .orb-3 {
-      width: min(62vw, 420px);
-      height: min(62vw, 420px);
-      background: radial-gradient(circle, rgba(245, 208, 122, 0.16) 0%, rgba(245, 158, 11, 0.05) 55%, transparent 74%);
-      top: 34%;
-      left: 28%;
-      opacity: 0.52;
-      animation: driftOrb3 19s ease-in-out infinite alternate;
+    .aura-orb.three {
+      width: 240px;
+      height: 240px;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, var(--bronze) 0%, transparent 72%);
+      opacity: 0.18;
+      animation-delay: -7s;
     }
 
-    @keyframes driftOrb1 {
-      0%   { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(-18vw, 18vh, 0) scale(1.16); }
+    @keyframes breathe {
+      0% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.2; }
+      100% { transform: scale(1.18) translate3d(12px, -16px, 0); opacity: 0.36; }
     }
 
-    @keyframes driftOrb2 {
-      0%   { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(18vw, -16vh, 0) scale(1.18); }
-    }
-
-    @keyframes driftOrb3 {
-      0%   { transform: translate3d(-8vw, 4vh, 0) scale(0.92); }
-      100% { transform: translate3d(10vw, -10vh, 0) scale(1.12); }
-    }
-
-    #sparks-canvas {
+    #sparks-canvas,
+    #snow-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 0;
+      display: block;
     }
 
-    /* ---------- 3-SEITEN-ANSICHTEN ---------- */
+    #sparks-canvas { z-index: 0; }
+    #snow-canvas { z-index: 1; }
+
+    /* ---------- 3-SCREEN LAYOUT ---------- */
     .screen {
       display: none;
+      position: relative;
+      z-index: 2;
       width: 100%;
       max-width: 100%;
       min-height: 100vh;
       padding: 20px 16px;
       overflow-x: hidden;
-      position: relative;
-      z-index: 1;
       animation: fadeIn 0.28s ease;
     }
 
@@ -167,69 +153,17 @@
       }
     }
 
-    /* ---------- SEITE 1: STARTBILDSCHIRM ---------- */
-    #screen-start {
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      gap: 24px;
-    }
-
-    .hero-vinyl {
-      width: 174px;
-      height: 174px;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle, #0d0b0e 0 18%, var(--gold-light) 19% 21%, #161318 22% 100%),
-        repeating-radial-gradient(circle, #242024 0 2px, #0e0c10 2px 5px);
-      border: 3px solid rgba(245, 208, 122, 0.72);
-      box-shadow:
-        0 0 32px rgba(245, 208, 122, 0.26),
-        0 20px 52px rgba(0, 0, 0, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: spin 11s linear infinite;
-      margin: 0 auto;
-    }
-
-    .hero-vinyl::after {
-      content: "✨";
-      font-size: 30px;
-      background: linear-gradient(135deg, #fff1c1 0%, var(--gold-light) 35%, var(--gold) 75%, var(--amber-deep) 100%);
-      width: 62px;
-      height: 62px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 3px solid #120f10;
-      box-shadow: 0 0 18px rgba(245, 208, 122, 0.55);
-    }
-
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .brand-title {
-      font-size: clamp(2.2rem, 7vw, 3.6rem);
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      margin: 0;
-      line-height: 1.06;
-      background: linear-gradient(135deg, #fff9e6 0%, var(--gold-light) 42%, var(--gold) 78%, var(--amber) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 18px rgba(245, 208, 122, 0.25));
-    }
-
-    .brand-sub {
-      color: var(--muted);
-      font-size: 1.04rem;
-      max-width: 420px;
-      margin: 10px auto 0;
-      line-height: 1.55;
+    /* ---------- GLASS CARD ---------- */
+    .card {
+      width: 100%;
+      min-width: 0;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(254, 240, 199, 0.08);
     }
 
     /* ---------- BUTTONS ---------- */
@@ -246,76 +180,184 @@
       gap: 8px;
       transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
       color: var(--text);
-      background: var(--surface-2);
-      touch-action: manipulation;
+      background: rgba(255, 255, 255, 0.08);
+      min-width: 0;
     }
 
     .btn:active { transform: scale(0.97); }
     .btn:hover { filter: brightness(1.08); }
-    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; filter: none; }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #fff0c2 0%, var(--gold-light) 34%, var(--gold) 76%, var(--amber-deep) 100%);
-      color: #110e08;
-      font-weight: 800;
-      box-shadow: 0 10px 26px rgba(212, 168, 67, 0.32);
-      border: 1px solid rgba(255, 240, 194, 0.5);
-    }
-
-    .btn-green {
-      background: var(--green);
-      color: #062118;
-      font-weight: 800;
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
-    }
-
-    .btn-red {
-      background: var(--red);
-      color: #fff;
-      font-weight: 800;
-      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 52%, var(--gold-rich) 100%);
+      color: #17120a;
+      box-shadow: 0 10px 26px rgba(245, 208, 122, 0.28);
     }
 
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(245, 208, 122, 0.24);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(245, 208, 122, 0.22);
       color: var(--text);
     }
 
+    .btn-green {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, #ef4444, #be123c);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
+    }
+
     .btn-lg {
-      padding: 16px 28px;
-      font-size: 1.06rem;
+      padding: 16px 30px;
+      font-size: 1.08rem;
       border-radius: 16px;
       width: 100%;
-      max-width: 320px;
+      max-width: 310px;
     }
 
-    /* ---------- FROSTED DARK GLASS CARDS ---------- */
-    .card {
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(245, 208, 122, 0.24);
-      border-radius: var(--radius);
-      padding: 18px;
+    /* ---------- SCREEN 1: LANDING ---------- */
+    #screen-start {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 24px;
+    }
+
+    .speaker-stage {
+      position: relative;
+      width: 188px;
+      height: 188px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Outer dark metallic bezel ring (stays stationary, screws stay crisp) */
+    .speaker-dish {
+      position: relative;
+      width: 188px;
+      height: 188px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, #24212a 0%, #15131a 68%, #09080b 100%);
+      border: 2px solid rgba(245, 208, 122, 0.55);
       box-shadow:
-        0 14px 38px rgba(0, 0, 0, 0.48),
-        inset 0 1px 0 rgba(245, 208, 122, 0.12);
-      overflow: hidden;
+        0 0 0 3px rgba(12, 10, 15, 0.92),
+        0 0 38px rgba(245, 208, 122, 0.22),
+        0 20px 50px rgba(0, 0, 0, 0.78),
+        inset 0 1px 4px rgba(254, 240, 199, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    /* ---------- SEITE 2: TEAM-SETUP ---------- */
+    /* 8 evenly spaced gold hex screws on the outer bezel */
+    .screw {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #fbe3a1 0%, #d4a843 58%, #6e4f12 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      top: 50%;
+      left: 50%;
+      margin: -3.5px 0 0 -3.5px;
+      z-index: 2;
+    }
+
+    /* Smooth ribbed rubber surround */
+    .speaker-surround {
+      width: 152px;
+      height: 152px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle at 50% 50%, #141219 0 5px, #23202a 6px 9px);
+      border: 2px solid rgba(255, 255, 255, 0.05);
+      box-shadow:
+        inset 0 6px 14px rgba(0, 0, 0, 0.88),
+        0 1px 3px rgba(245, 208, 122, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Clean woven/radial dark cone membrane — pulses uniformly from center */
+    .speaker-cone {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 6px),
+        radial-gradient(circle at 50% 50%, #26232e 0%, #17151d 60%, #0d0c11 100%);
+      box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      animation: driverPulse 1.9s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes driverPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.035); }
+    }
+
+    /* Perfectly smooth, symmetrical convex dome dust cap (zero dent illusion) */
+    .speaker-cap {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #fbe3a1 0%, #d4a843 32%, #6e4f12 72%, #241908 100%);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.72),
+        0 0 14px rgba(212, 168, 67, 0.18),
+        inset 0 2px 5px rgba(254, 240, 199, 0.35),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.55);
+      transform-origin: center center;
+    }
+
+    #speaker-snow-canvas {
+      position: absolute;
+      inset: -34px;
+      width: 256px;
+      height: 256px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .brand-title {
+      font-size: clamp(2.1rem, 7vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin: 0;
+      background: linear-gradient(135deg, #fffdf7 0%, var(--gold-light) 35%, var(--gold) 68%, var(--gold-rich) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 10px 30px rgba(245, 208, 122, 0.16);
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 430px;
+      margin: 8px auto 0;
+      line-height: 1.5;
+    }
+
+    /* ---------- SCREEN 2: SETUP ---------- */
     #screen-setup {
       justify-content: center;
       align-items: center;
     }
 
     .setup-box {
-      width: 100%;
       max-width: 560px;
+      width: 100%;
       margin: 0 auto;
     }
 
@@ -323,49 +365,71 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface-2);
-      border: 1px solid rgba(245, 208, 122, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(245, 208, 122, 0.14);
       padding: 12px 16px;
       border-radius: 14px;
       margin: 16px 0;
-      gap: 12px;
     }
 
     .counter-controls {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
     .counter-btn {
       width: 40px;
       height: 40px;
       border-radius: 10px;
-      border: none;
-      background: linear-gradient(135deg, var(--gold-light), var(--gold));
-      color: #110e08;
+      border: 1px solid rgba(245, 208, 122, 0.35);
+      background: rgba(245, 208, 122, 0.14);
+      color: var(--gold-light);
       font-size: 1.3rem;
-      font-weight: 900;
+      font-weight: 800;
       cursor: pointer;
-      touch-action: manipulation;
+    }
+
+    .target-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0 18px;
+    }
+
+    .target-btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 208, 122, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .target-btn.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #17120a;
+      border-color: var(--gold-light);
+      box-shadow: 0 6px 18px rgba(245, 208, 122, 0.24);
     }
 
     .team-setup-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .team-setup-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      background: var(--surface-2);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.06);
       padding: 10px 12px;
       border-radius: 12px;
-      width: 100%;
       min-width: 0;
     }
 
@@ -373,15 +437,95 @@
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      border: 2px solid rgba(250, 248, 242, 0.8);
+      border: 2px solid rgba(250, 248, 242, 0.85);
       cursor: pointer;
       flex-shrink: 0;
+      padding: 0;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .color-dot:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 12px rgba(245, 208, 122, 0.45);
+    }
+
+    /* ---------- TEAM AVATAR (SELFIE OR COLOR) ---------- */
+    .team-avatar-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2.5px solid var(--gold);
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      background-color: #18161d;
+      background-size: cover;
+      background-position: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .team-avatar-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .team-avatar-btn.sm {
+      width: 30px;
+      height: 30px;
+      border-width: 2px;
+    }
+
+    .team-avatar-cam {
+      font-size: 0.92rem;
+      line-height: 1;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
+      pointer-events: none;
+    }
+
+    .team-avatar-btn.sm .team-avatar-cam {
+      font-size: 0.72rem;
+    }
+
+    .team-avatar-btn.has-photo .team-avatar-cam {
+      display: none;
+    }
+
+    .team-avatar-display {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2.5px solid var(--gold);
+      background-color: #18161d;
+      background-size: cover;
+      background-position: center;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .team-avatar-display.lg {
+      width: 92px;
+      height: 92px;
+      border-width: 4px;
+      margin: 0 auto 12px;
+    }
+
+    .team-avatar-display.xl {
+      width: 120px;
+      height: 120px;
+      border-width: 4px;
+      margin: 0 auto 18px;
+      font-size: 2.6rem;
     }
 
     .team-name-input {
-      flex: 1 1 auto;
+      flex: 1;
       width: 100%;
-      min-width: 0;
       background: transparent;
       border: 1px solid transparent;
       color: var(--text);
@@ -389,88 +533,134 @@
       font-weight: 600;
       padding: 6px 8px;
       border-radius: 8px;
+      min-width: 0;
     }
 
     .team-name-input:focus {
       outline: none;
-      background: rgba(7, 7, 12, 0.55);
-      border-color: var(--gold-light);
+      background: rgba(0, 0, 0, 0.35);
+      border-color: var(--gold);
     }
 
-    .mode-section {
-      margin: 18px 0 20px;
-    }
-
-    .mode-label {
-      display: block;
-      font-weight: 700;
-      margin-bottom: 10px;
-      font-size: 0.95rem;
-    }
-
-    .mode-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* ---------- FLOATING COLOR PALETTE POPOVER ---------- */
+    .color-popover {
+      position: fixed;
+      z-index: 300;
+      width: 248px;
+      max-width: calc(100vw - 24px);
+      background: rgba(18, 16, 22, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(245, 208, 122, 0.38);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), 0 0 24px rgba(245, 208, 122, 0.14);
+      display: none;
+      flex-direction: column;
       gap: 10px;
+      animation: fadeIn 0.15s ease;
     }
 
-    .mode-btn {
-      background: var(--surface-2);
-      border: 2px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 12px 10px;
-      color: var(--text);
+    .color-popover.open {
+      display: flex;
+    }
+
+    .color-popover-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .color-swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .color-swatch {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .color-swatch:hover { transform: scale(1.1); }
+    .color-swatch.selected {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px var(--gold-light), 0 0 10px rgba(255, 255, 255, 0.5);
+      transform: scale(1.06);
+    }
+
+    .color-custom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(245, 208, 122, 0.16);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .color-custom-input {
+      width: 42px;
+      height: 28px;
+      border: 1px solid rgba(245, 208, 122, 0.4);
+      border-radius: 8px;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .popover-action-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 208, 122, 0.28);
+      background: rgba(245, 208, 122, 0.12);
+      color: var(--gold-light);
+      font-size: 0.88rem;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      text-align: center;
-      gap: 4px;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-      touch-action: manipulation;
+      justify-content: center;
+      gap: 6px;
+      transition: filter 0.14s ease, transform 0.1s ease;
     }
 
-    .mode-btn:active { transform: scale(0.97); }
+    .popover-action-btn:hover { filter: brightness(1.1); }
+    .popover-action-btn:active { transform: scale(0.98); }
 
-    .mode-btn.active {
-      border-color: var(--gold-light);
-      background: linear-gradient(135deg, rgba(245, 208, 122, 0.18), rgba(217, 119, 6, 0.14));
-      box-shadow: 0 0 18px rgba(245, 208, 122, 0.18);
+    .popover-action-btn.danger {
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
     }
 
-    .mode-btn strong { font-size: 1.05rem; }
-    .mode-btn span { font-size: 0.8rem; color: var(--muted); }
-
-    .target-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(245, 208, 122, 0.14);
-      border: 1px solid rgba(245, 208, 122, 0.38);
-      color: var(--gold-light);
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    /* ---------- SEITE 3: SPIELANSICHT ---------- */
+    /* ---------- SCREEN 3: GAME ---------- */
     #screen-game {
-      padding: 14px 14px 102px;
+      padding: 14px 14px 98px;
       align-items: center;
     }
 
     .topbar {
       width: 100%;
-      max-width: 100%;
-      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 12px;
       flex-wrap: wrap;
+      min-width: 0;
     }
 
     .topbar-left {
@@ -478,61 +668,66 @@
       align-items: center;
       gap: 8px;
       font-weight: 800;
-      font-size: 1.08rem;
-      min-width: 0;
+      font-size: 1.05rem;
+      color: var(--gold-light);
+      white-space: nowrap;
+    }
+
+    .target-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(245, 208, 122, 0.14);
+      border: 1px solid rgba(245, 208, 122, 0.35);
+      color: var(--gold-light);
     }
 
     .topbar-right {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
-      max-width: 100%;
+      flex-shrink: 0;
     }
 
     .music-pill {
       display: flex;
       align-items: center;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid rgba(245, 208, 122, 0.24);
+      gap: 4px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 4px 8px;
     }
 
     .music-pill input[type="range"] {
-      width: 66px;
-      accent-color: var(--gold-light);
-      cursor: pointer;
+      width: 60px;
+      accent-color: var(--gold);
     }
 
-    /* ---------- AKTIVES TEAM BANNER ---------- */
     .turn-banner {
       width: 100%;
-      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 14px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 2px solid var(--gold);
       margin-bottom: 14px;
-      border-radius: 16px;
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 2px solid var(--gold-light);
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
       flex-wrap: wrap;
+      min-width: 0;
     }
 
-    .turn-banner-info {
+    .turn-banner-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       font-weight: 800;
-      font-size: 1.02rem;
+      font-size: 1rem;
       min-width: 0;
-      word-break: break-word;
     }
 
     .turn-dot {
@@ -545,8 +740,6 @@
 
     .game-grid {
       width: 100%;
-      max-width: 100%;
-      min-width: 0;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 16px;
@@ -565,25 +758,21 @@
 
     .vinyl-wrap {
       position: relative;
-      width: 166px;
-      height: 166px;
-      margin: 6px auto 14px;
+      width: 164px;
+      height: 164px;
+      margin: 4px auto 14px;
     }
 
     .vinyl {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background:
-        radial-gradient(circle, #0d0b0e 0 19%, var(--gold-light) 20% 22%, #18141a 23% 100%),
-        repeating-radial-gradient(circle, #221d23 0 2px, #0d0b10 2px 5px);
-      border: 3px solid rgba(245, 208, 122, 0.68);
+      background: radial-gradient(circle, #0e0d12 0 19%, var(--gold) 20% 22%, #18161d 23% 100%);
+      border: 3px solid rgba(245, 208, 122, 0.48);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow:
-        0 0 26px rgba(245, 208, 122, 0.2),
-        0 14px 36px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 24px rgba(245, 208, 122, 0.14);
       position: relative;
       overflow: hidden;
     }
@@ -592,18 +781,23 @@
       animation: spin 4.2s linear infinite;
     }
 
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
     .vinyl-center {
-      width: 60px;
-      height: 60px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #fff0c2 0%, var(--gold-light) 40%, var(--gold) 85%);
-      color: #110e08;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-rich));
+      color: #17120a;
+      font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.5rem;
-      font-weight: 900;
-      border: 3px solid #120f10;
+      border: 3px solid #fffdf7;
       z-index: 2;
     }
 
@@ -620,26 +814,25 @@
     .timer-bar {
       height: 10px;
       width: 100%;
-      background: rgba(7, 7, 12, 0.85);
-      border: 1px solid rgba(245, 208, 122, 0.16);
+      background: rgba(255, 255, 255, 0.08);
       border-radius: 999px;
       overflow: hidden;
-      margin: 12px 0 6px;
+      margin: 10px 0 6px;
     }
 
     .timer-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, var(--gold-light), var(--amber), var(--amber-deep));
+      background: linear-gradient(90deg, var(--gold-light), var(--gold), var(--amber));
       transition: width 0.2s linear;
     }
 
     .timer-text {
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      margin-bottom: 8px;
       color: var(--gold-light);
+      margin-bottom: 6px;
     }
 
     .status-msg {
@@ -650,24 +843,56 @@
     }
 
     .track-info {
-      background: var(--surface-2);
-      border: 1px solid rgba(245, 208, 122, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(245, 208, 122, 0.14);
       border-radius: 14px;
       padding: 14px;
-      margin: 12px 0;
+      margin: 10px 0;
       word-break: break-word;
     }
 
     .track-title {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
       margin: 0 0 4px;
     }
 
     .track-artist {
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       margin: 0;
+    }
+
+    .hitster-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(245, 208, 122, 0.09);
+      border: 1px solid rgba(245, 208, 122, 0.35);
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    .hitster-box.show {
+      display: block;
+    }
+
+    .hitster-search-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .hitster-search-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 208, 122, 0.28);
+      background: rgba(10, 9, 14, 0.8);
+      color: var(--text);
+      font-size: 0.9rem;
     }
 
     .action-row {
@@ -682,30 +907,21 @@
       flex: 1 1 130px;
     }
 
-    /* ---------- AUFLÖSUNG ---------- */
     .resolve-box {
       display: none;
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(245, 208, 122, 0.18);
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(245, 208, 122, 0.16);
     }
 
     .resolve-box.show {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      display: block;
     }
 
     .steal-section {
-      margin-top: 6px;
+      margin-top: 12px;
       padding-top: 10px;
-      border-top: 1px dashed rgba(245, 208, 122, 0.2);
-    }
-
-    .steal-label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
     }
 
     .point-buttons {
@@ -713,6 +929,7 @@
       flex-wrap: wrap;
       gap: 8px;
       justify-content: center;
+      margin-top: 8px;
     }
 
     /* ---------- SCOREBOARD ---------- */
@@ -726,7 +943,8 @@
 
     .scoreboard-header h3 {
       margin: 0;
-      font-size: 1.1rem;
+      font-size: 1.08rem;
+      color: var(--gold-light);
     }
 
     .team-list {
@@ -738,40 +956,38 @@
 
     .team-card {
       width: 100%;
-      max-width: 100%;
       min-width: 0;
       display: flex;
       align-items: center;
       gap: 8px;
-      background: var(--surface-2);
-      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       border-left: 5px solid var(--gold);
       border-radius: 12px;
-      padding: 10px 12px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      padding: 10px;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
-    .team-card.leader {
-      box-shadow: 0 0 0 1px rgba(245, 208, 122, 0.48);
-    }
-
-    .turn-badge {
-      font-size: 0.65rem;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 3px 7px;
-      border-radius: 6px;
-      color: #110e08;
-      flex-shrink: 0;
+    .team-card.active-turn {
+      background: rgba(245, 208, 122, 0.08);
+      border-color: rgba(245, 208, 122, 0.45);
     }
 
     .team-info-wrap {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex: 1 1 auto;
       min-width: 0;
+      flex: 1;
+    }
+
+    .turn-badge {
+      font-size: 0.65rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
     }
 
     .team-score-controls {
@@ -783,33 +999,30 @@
     }
 
     .score-num {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 800;
       min-width: 24px;
       text-align: center;
-      font-variant-numeric: tabular-nums;
     }
 
     .score-btn {
       width: 34px;
       height: 34px;
       border-radius: 9px;
-      border: none;
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
       font-size: 1.1rem;
       font-weight: 800;
       cursor: pointer;
-      flex-shrink: 0;
-      touch-action: manipulation;
     }
 
     .score-btn.plus {
-      background: linear-gradient(135deg, var(--gold-light), var(--gold));
-      color: #110e08;
+      background: var(--green);
+      border-color: var(--green);
     }
 
-    /* ---------- FESTER SCAN-BUTTON UNTEN ---------- */
+    /* ---------- FIXED BOTTOM BAR ---------- */
     .bottom-bar {
       position: fixed;
       left: 0;
@@ -817,10 +1030,10 @@
       bottom: 0;
       width: 100%;
       padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-      background: rgba(7, 7, 12, 0.88);
+      background: rgba(7, 7, 12, 0.9);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid rgba(245, 208, 122, 0.22);
+      border-top: 1px solid rgba(245, 208, 122, 0.2);
       display: flex;
       justify-content: center;
       z-index: 50;
@@ -833,11 +1046,11 @@
       font-size: 1.05rem;
     }
 
-    /* ---------- VOLLBILD KAMERA-OVERLAY ---------- */
+    /* ---------- FULLSCREEN SCANNER MODAL ---------- */
     .scanner-modal {
       position: fixed;
       inset: 0;
-      background: rgba(7, 7, 12, 0.96);
+      background: rgba(5, 5, 9, 0.97);
       z-index: 100;
       display: none;
       flex-direction: column;
@@ -861,32 +1074,54 @@
 
     #qr-reader {
       width: 100%;
-      min-height: 220px;
       border-radius: 18px;
       overflow: hidden;
       background: #000;
-      border: 2px solid var(--gold-light);
-      box-shadow: 0 0 28px rgba(245, 208, 122, 0.22);
+      border: 2px solid var(--gold);
     }
 
     .manual-row {
       display: flex;
       gap: 8px;
-      width: 100%;
     }
 
     .manual-row input {
-      flex: 1 1 auto;
+      flex: 1;
       min-width: 0;
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(245, 208, 122, 0.28);
-      background: rgba(18, 16, 22, 0.92);
+      border: 1px solid rgba(245, 208, 122, 0.25);
+      background: rgba(255, 255, 255, 0.06);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
-    /* ---------- KONFETTI & TOAST ---------- */
+    /* ---------- WINNER OVERLAY ---------- */
+    .winner-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 10, 0.88);
+      backdrop-filter: blur(12px);
+      z-index: 180;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .winner-overlay.open {
+      display: flex;
+    }
+
+    .winner-card {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      border: 2px solid var(--gold);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(245, 208, 122, 0.26);
+    }
+
+    /* ---------- CONFETTI & TOAST ---------- */
     #confetti-canvas {
       position: fixed;
       inset: 0;
@@ -900,16 +1135,16 @@
       position: fixed;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%) scale(0.8);
+      transform: translate(-50%, -50%) scale(0.84);
       background: rgba(18, 16, 22, 0.96);
-      border: 2px solid var(--gold-light);
+      border: 2px solid var(--gold);
       border-radius: 22px;
       padding: 18px 26px;
       font-size: 1.32rem;
-      font-weight: 800;
+      font-weight: 900;
       text-align: center;
       color: var(--text);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 26px rgba(245, 208, 122, 0.25);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
       z-index: 210;
       pointer-events: none;
       opacity: 0;
@@ -924,128 +1159,136 @@
 
     #feedback-toast.fail {
       border-color: var(--red);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 24px rgba(239, 68, 68, 0.35);
     }
 
-    /* ---------- HITSTER HINWEIS-BOX ---------- */
-    .hitster-box {
-      display: none;
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 208, 122, 0.42);
-      text-align: left;
-      gap: 10px;
-      flex-direction: column;
-    }
-
-    .hitster-box.show {
-      display: flex;
-    }
-
-    .hitster-box p {
-      margin: 0;
-      font-size: 0.88rem;
-      line-height: 1.45;
-      color: #fef3c7;
-    }
-
-    /* ---------- GEWINNER-OVERLAY ---------- */
-    .winner-modal {
+    /* ---------- TURN-CHANGE INTERSTITIAL ("ZWISCHENBILD") ---------- */
+    .turn-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(7, 7, 12, 0.9);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      z-index: 250;
+      z-index: 190;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      animation: fadeIn 0.25s ease;
+      padding: 24px;
+      background: rgba(6, 6, 11, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      cursor: pointer;
+      animation: fadeIn 0.22s ease;
     }
 
-    .winner-modal.open {
+    .turn-overlay.open {
       display: flex;
     }
 
-    .winner-card {
+    .turn-overlay-card {
       width: 100%;
-      max-width: 440px;
-      background: var(--surface);
-      border: 2px solid var(--gold-light);
-      border-radius: 24px;
-      padding: 28px 22px;
+      max-width: 420px;
       text-align: center;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 42px rgba(245, 208, 122, 0.26);
+      padding: 36px 24px;
+      border-radius: 26px;
+      border: 2px solid var(--gold);
+      background: rgba(18, 16, 22, 0.88);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82), 0 0 44px rgba(245, 208, 122, 0.22);
+      transform: scale(1);
+      animation: popIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.15);
     }
 
-    .winner-trophy {
-      font-size: 4.2rem;
-      line-height: 1;
-      margin-bottom: 10px;
-      display: inline-block;
-      animation: bounceTrophy 1s ease infinite alternate;
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.86); }
+      to { opacity: 1; transform: scale(1); }
     }
 
-    @keyframes bounceTrophy {
-      from { transform: translateY(0) scale(1); }
-      to { transform: translateY(-8px) scale(1.06); }
+    .turn-overlay-kicker {
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 800;
+      margin-bottom: 14px;
     }
 
-    .winner-name {
-      font-size: clamp(1.7rem, 6vw, 2.3rem);
+    .turn-overlay-headline {
+      margin: 0 0 10px;
+      font-size: clamp(1.55rem, 5.5vw, 2.2rem);
       font-weight: 900;
-      margin: 4px 0 8px;
-      word-break: break-word;
+      line-height: 1.2;
+      color: var(--text);
     }
 
-    .winner-sub {
+    .turn-overlay-hint {
+      margin: 14px 0 0;
+      font-size: 0.86rem;
       color: var(--muted);
-      font-size: 1.04rem;
-      margin: 0 0 22px;
-    }
-
-    .winner-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
     }
   </style>
 </head>
 <body>
 
-  <!-- ANIMIERTER SILVESTER / CELEBRATION HINTERGRUND -->
-  <div class="bg-animated" aria-hidden="true">
-    <div class="gold-orb orb-1"></div>
-    <div class="gold-orb orb-2"></div>
-    <div class="gold-orb orb-3"></div>
+  <!-- ANIMATED BACKGROUND -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="aura-orb one"></div>
+    <div class="aura-orb two"></div>
+    <div class="aura-orb three"></div>
   </div>
   <canvas id="sparks-canvas" aria-hidden="true"></canvas>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <!-- FLOATING COLOR PALETTE & SELFIE POPOVER -->
+  <div id="color-popover" class="color-popover" role="dialog" aria-label="Teamfoto und Farbe wählen">
+    <div class="color-popover-title">
+      <span>Team-Avatar & Farbe</span>
+      <button type="button" class="btn btn-ghost" style="padding:2px 8px; font-size:0.78rem; border-radius:8px;" onclick="closeColorPopover()">✕</button>
+    </div>
+    <button type="button" class="popover-action-btn" onclick="triggerSelfieCapture()">📸 Selfie aufnehmen</button>
+    <button id="btn-remove-photo" type="button" class="popover-action-btn danger" style="display:none;" onclick="removeTeamPhoto()">🗑 Foto entfernen</button>
+    <div style="font-size:0.74rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted); margin-top:2px;">Farbe wählen</div>
+    <div id="color-swatch-grid" class="color-swatch-grid"></div>
+    <label class="color-custom-row">
+      <span>Eigene Farbe</span>
+      <input id="color-custom-input" class="color-custom-input" type="color" value="#7c3aed" />
+    </label>
+  </div>
+  <!-- Hidden front-camera selfie input -->
+  <input id="selfie-file-input" type="file" accept="image/*" capture="user" style="display:none;" onchange="handleSelfieSelected(event)" />
 
-  <!-- KONFETTI & TOAST -->
-  <canvas id="confetti-canvas"></canvas>
-  <div id="feedback-toast"></div>
-
-  <!-- SEITE 1: STARTBILDSCHIRM -->
+  <!-- SCREEN 1: LANDING -->
   <section id="screen-start" class="screen active">
-    <div class="hero-vinyl"></div>
+    <div class="speaker-stage">
+      <div id="speaker-dish" class="speaker-dish">
+        <!-- 8 evenly spaced tiny gold screws -->
+        <span class="screw" style="transform: rotate(0deg) translate(84px);"></span>
+        <span class="screw" style="transform: rotate(45deg) translate(84px);"></span>
+        <span class="screw" style="transform: rotate(90deg) translate(84px);"></span>
+        <span class="screw" style="transform: rotate(135deg) translate(84px);"></span>
+        <span class="screw" style="transform: rotate(180deg) translate(84px);"></span>
+        <span class="screw" style="transform: rotate(225deg) translate(84px);"></span>
+        <span class="screw" style="transform: rotate(270deg) translate(84px);"></span>
+        <span class="screw" style="transform: rotate(315deg) translate(84px);"></span>
+        <div class="speaker-surround">
+          <div class="speaker-cone">
+            <div class="speaker-cap"></div>
+          </div>
+        </div>
+      </div>
+      <canvas id="speaker-snow-canvas" width="256" height="256" aria-hidden="true"></canvas>
+    </div>
+
     <div>
-      <h1 class="brand-title">QR Beat Quiz</h1>
+      <h1 class="brand-title">Beat Quiz</h1>
       <p class="brand-sub">Scanne deine Song-Karten, höre 30 Sekunden im Blind-Modus und feier die Punkte ab!</p>
     </div>
+
     <div style="display:flex; flex-direction:column; gap:12px; align-items:center; width:100%;">
-      <button type="button" class="btn btn-primary btn-lg" onclick="goToScreen('setup')">Spiel starten</button>
-      <button type="button" id="btn-continue" class="btn btn-ghost btn-lg" style="display:none;" onclick="goToScreen('game')">Vorheriges Spiel fortsetzen</button>
+      <button type="button" class="btn btn-gold btn-lg" onclick="goToScreen('setup')">Spiel starten</button>
+      <button id="btn-continue" type="button" class="btn btn-ghost btn-lg" style="display:none;" onclick="goToScreen('game')">Vorheriges Spiel fortsetzen</button>
     </div>
   </section>
 
-  <!-- SEITE 2: TEAM-SETUP -->
+  <!-- SCREEN 2: SETUP -->
   <section id="screen-setup" class="screen">
     <div class="setup-box card">
-      <h2 style="margin:0 0 6px;">Teams &amp; Spieler</h2>
-      <p style="margin:0; color:var(--muted); font-size:0.95rem;">Lege fest, wie viele Teams mitspielen. Tippe auf den Namen zum Ändern oder auf den Punkt für die Farbe.</p>
+      <h2 style="margin:0 0 6px; color:var(--gold-light);">Teams & Einstellungen</h2>
+      <p style="margin:0; color:var(--muted); font-size:0.94rem;">Tippe auf den Farbpunkt für die Farbpalette oder auf den Namen zum Ändern.</p>
 
       <div class="setup-counter">
         <strong>Anzahl der Teams</strong>
@@ -1056,62 +1299,53 @@
         </div>
       </div>
 
-      <div id="setup-team-list" class="team-setup-list"></div>
-
-      <div class="mode-section">
-        <span class="mode-label">Zielpunkte</span>
-        <div class="mode-grid">
-          <button type="button" id="mode-btn-10" class="mode-btn active" onclick="setTargetScore(10)">
-            <strong>10 Punkte</strong>
-            <span>Kurz &amp; festlich</span>
-          </button>
-          <button type="button" id="mode-btn-20" class="mode-btn" onclick="setTargetScore(20)">
-            <strong>20 Punkte</strong>
-            <span>Lange Partynacht</span>
-          </button>
-        </div>
+      <div style="font-size:0.92rem; font-weight:700; color:var(--gold-light); margin-top:6px;">Zielpunkte</div>
+      <div class="target-selector">
+        <button id="target-10" type="button" class="target-btn active" onclick="setTargetScore(10)">10 Punkte</button>
+        <button id="target-20" type="button" class="target-btn" onclick="setTargetScore(20)">20 Punkte</button>
       </div>
+
+      <div id="setup-team-list" class="team-setup-list"></div>
 
       <div style="display:flex; gap:10px;">
         <button type="button" class="btn btn-ghost" onclick="goToScreen('start')">Zurück</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="startGame()">Los geht’s! →</button>
+        <button type="button" class="btn btn-gold" style="flex:1;" onclick="startGame()">Los geht’s! →</button>
       </div>
     </div>
   </section>
 
-  <!-- SEITE 3: SPIELANSICHT -->
+  <!-- SCREEN 3: GAME -->
   <section id="screen-game" class="screen">
     <div class="container">
       <header class="topbar">
         <div class="topbar-left">
-          <span>✨</span>
-          <span>QR Beat Quiz</span>
-          <span id="topbar-target-badge" class="target-badge">Ziel: 10 Pkt.</span>
+          <span>✨ Beat Quiz</span>
+          <span id="target-badge" class="target-badge">Ziel: 10 Pkt.</span>
         </div>
         <div class="topbar-right">
           <div class="music-pill">
-            <button type="button" id="btn-music" class="btn btn-ghost" style="padding:4px 8px; border:none;" onclick="toggleMusic()" title="Hintergrundmusik an/aus">🎵</button>
-            <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.24" oninput="setMusicVolume(this.value)" />
+            <button id="btn-music" type="button" class="btn btn-ghost" style="padding:4px 8px; border:none;" onclick="toggleMusic()" title="Hintergrundmusik an/aus">🎵</button>
+            <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.25" oninput="setMusicVolume(this.value)" />
           </div>
-          <button type="button" class="btn btn-ghost" style="padding:8px 12px; font-size:0.9rem;" onclick="goToScreen('setup')">Setup</button>
+          <button type="button" class="btn btn-ghost" style="padding:8px 12px; font-size:0.88rem;" onclick="goToScreen('setup')">Setup</button>
         </div>
       </header>
 
-      <!-- AKTIVES TEAM BANNER -->
+      <!-- Active Team Turn Banner -->
       <div id="turn-banner" class="turn-banner">
-        <div class="turn-banner-info">
-          <span id="turn-dot" class="turn-dot"></span>
+        <div class="turn-banner-left">
+          <div id="turn-banner-avatar" class="team-avatar-display"></div>
           <span id="turn-banner-text">🎯 Team 1 ist dran</span>
         </div>
-        <button type="button" class="btn btn-ghost" style="padding:8px 12px; font-size:0.86rem;" onclick="nextTurn(true)">Nächstes Team →</button>
+        <button type="button" class="btn btn-ghost" style="padding:7px 12px; font-size:0.85rem;" onclick="nextTeam()">Nächstes Team →</button>
       </div>
 
       <div class="game-grid">
-        <!-- Linke Spalte: Vinyl-Player -->
+        <!-- Left card: Vinyl Player -->
         <div class="card player-card">
           <div class="vinyl-wrap">
             <div id="vinyl" class="vinyl">
-              <img id="vinyl-cover" class="vinyl-cover" alt="Album-Cover" />
+              <img id="vinyl-cover" class="vinyl-cover" alt="Cover" />
               <div id="vinyl-center" class="vinyl-center">?</div>
             </div>
           </div>
@@ -1120,88 +1354,99 @@
             <div id="timer-fill" class="timer-fill"></div>
           </div>
           <div id="timer-text" class="timer-text">30s</div>
-          <div id="status-msg" class="status-msg">Tippe unten auf „Nächste Karte scannen“, um loszulegen.</div>
+          <div id="status-msg" class="status-msg">Tippe unten auf „Nächste Karte scannen“, um zu starten.</div>
 
           <div class="track-info">
             <p id="track-title" class="track-title">Bereit für den nächsten Song</p>
             <p id="track-artist" class="track-artist">Im Blind-Modus bleibt alles geheim</p>
           </div>
 
-          <div class="action-row">
-            <button type="button" id="btn-play-pause" class="btn btn-primary" onclick="togglePlayPause()" disabled>▶ Abspielen</button>
-            <button type="button" id="btn-reveal" class="btn btn-ghost" onclick="revealTrack()" disabled>👁 Auflösen</button>
-          </div>
-
-          <!-- Hinweis-Box für Original Hitster QR-Codes -->
+          <!-- Hitster QR Detection Box -->
           <div id="hitster-box" class="hitster-box">
-            <p><strong>Original Hitster-Karte erkannt!</strong> Hitster nutzt geschützte Karten-IDs, die der Browser nicht direkt auslesen darf. Du kannst die Karte direkt öffnen oder unten den Songtitel für die 30s-Hörprobe eingeben.</p>
-            <a id="hitster-open-link" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none; width:100%;">🔗 Hitster-Link öffnen</a>
-            <div class="manual-row">
-              <input id="hitster-manual-input" type="text" placeholder="Songtitel / Interpret eingeben..." onkeydown="if(event.key==='Enter'){handleHitsterManualSubmit();}" />
-              <button type="button" class="btn btn-green" style="padding:10px 14px;" onclick="handleHitsterManualSubmit()">Laden</button>
+            <div style="font-weight:700; color:var(--gold-light); margin-bottom:4px;">🎵 Original Hitster-Karte erkannt!</div>
+            <div style="color:var(--muted); margin-bottom:8px;">Öffne die Karte direkt oder suche den Titel für die 30s-Hörprobe:</div>
+            <a id="hitster-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="width:100%; padding:10px 14px; font-size:0.9rem; text-decoration:none;">Hitster-Link öffnen ↗</a>
+            <div class="hitster-search-row">
+              <input id="hitster-query-input" type="text" placeholder="Songtitel / Interpret suchen..." />
+              <button type="button" class="btn btn-ghost" style="padding:9px 12px; font-size:0.88rem;" onclick="searchFromHitsterBox()">Suchen</button>
             </div>
           </div>
 
-          <!-- Erscheint nach dem Auflösen -->
+          <div class="action-row">
+            <button id="btn-play-pause" type="button" class="btn btn-gold" onclick="togglePlayPause()" disabled>▶ Abspielen</button>
+            <button id="btn-reveal" type="button" class="btn btn-ghost" onclick="revealTrack()" disabled>👁 Auflösen</button>
+          </div>
+
+          <!-- Resolve Box (after reveal) -->
           <div id="resolve-box" class="resolve-box">
-            <button type="button" id="btn-active-correct" class="btn btn-green" style="width:100%; font-size:1.02rem; padding:15px;" onclick="handleActiveTeamCorrect()">✓ Richtig (+1 für Team 1)</button>
-            <button type="button" class="btn btn-red" style="width:100%; padding:14px;" onclick="handleWrongAndNext()">✗ Falsch / Weiter → Nächstes Team</button>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button id="btn-active-correct" type="button" class="btn btn-green" style="width:100%; padding:14px;" onclick="awardPointAndAdvance(state.activeTeamIndex)">✓ Richtig (+1 für Team 1)</button>
+              <button type="button" class="btn btn-red" style="width:100%; padding:13px;" onclick="handleWrongAndNext()">✗ Falsch / Weiter → Nächstes Team</button>
+            </div>
             <div id="steal-section" class="steal-section">
-              <div class="steal-label">Oder geklaut von einem anderen Team:</div>
+              <div style="font-size:0.82rem; color:var(--muted);">Oder geklaut von einem anderen Team:</div>
               <div id="point-buttons" class="point-buttons"></div>
             </div>
           </div>
         </div>
 
-        <!-- Rechte Spalte: Scoreboard -->
+        <!-- Right card: Scoreboard -->
         <div class="card">
           <div class="scoreboard-header">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <h3>Punktestand</h3>
-              <span id="scoreboard-target-badge" class="target-badge">Ziel: 10 Pkt.</span>
-            </div>
-            <button type="button" class="btn btn-ghost" style="padding:6px 10px; font-size:0.85rem;" onclick="addTeamInline()">+ Team</button>
+            <h3>Punktestand</h3>
+            <button type="button" class="btn btn-ghost" style="padding:6px 10px; font-size:0.84rem;" onclick="addTeamInline()">+ Team</button>
           </div>
           <div id="team-list" class="team-list"></div>
-          <button type="button" class="btn btn-ghost" style="width:100%; margin-top:12px; font-size:0.88rem;" onclick="resetScores()">Punkte zurücksetzen</button>
+          <button type="button" class="btn btn-ghost" style="width:100%; margin-top:12px; font-size:0.86rem;" onclick="resetScores()">Punkte zurücksetzen</button>
         </div>
       </div>
     </div>
 
-    <!-- Fester Scan-Button unten -->
+    <!-- Fixed Bottom Scan Button -->
     <div class="bottom-bar">
-      <button type="button" class="btn btn-primary" onclick="openScanner()">📷 Nächste Karte scannen</button>
+      <button type="button" class="btn btn-gold" onclick="openScanner()">📷 Nächste Karte scannen</button>
     </div>
   </section>
 
-  <!-- GEWINNER-OVERLAY -->
-  <div id="winner-modal" class="winner-modal">
-    <div class="winner-card">
-      <div class="winner-trophy">🏆</div>
-      <div style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-light); font-weight:800;">Gewinner des Abends!</div>
-      <div id="winner-team-name" class="winner-name">Team 1</div>
-      <p id="winner-team-sub" class="winner-sub">hat mit 10 Punkten gewonnen!</p>
-      <div class="winner-actions">
-        <button type="button" class="btn btn-primary" onclick="startNewGameResetScores()">🔄 Neues Spiel</button>
-        <button type="button" class="btn btn-ghost" onclick="winnerToSetup()">⚙️ Zum Setup</button>
-        <button type="button" class="btn btn-ghost" onclick="closeWinnerModal()">Weiterspielen</button>
+  <!-- FULLSCREEN QR SCANNER MODAL -->
+  <div id="scanner-modal" class="scanner-modal">
+    <div class="scanner-modal-inner">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 style="margin:0; color:var(--gold-light);">QR-Code scannen</h3>
+        <button type="button" class="btn btn-ghost" style="padding:8px 14px;" onclick="closeScanner()">✕ Schließen</button>
+      </div>
+      <div id="qr-reader"></div>
+      <p id="scanner-hint" style="margin:0; font-size:0.88rem; color:var(--muted);">Halte die Karte vor die Kamera.</p>
+      <div class="manual-row">
+        <input id="manual-input" type="text" placeholder="Oder Spotify-/Hitster-Link / Song eingeben..." />
+        <button type="button" class="btn btn-gold" style="padding:10px 16px;" onclick="handleManualSubmit()">Los</button>
       </div>
     </div>
   </div>
 
-  <!-- VOLLBILD KAMERA-OVERLAY -->
-  <div id="scanner-modal" class="scanner-modal">
-    <div class="scanner-modal-inner">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <h3 style="margin:0;">QR-Code scannen</h3>
-        <button type="button" class="btn btn-ghost" style="padding:8px 14px;" onclick="closeScanner()">✕ Schließen</button>
+  <!-- WINNER OVERLAY -->
+  <div id="winner-overlay" class="winner-overlay">
+    <div class="card winner-card">
+      <div style="font-size:3.2rem; margin-bottom:6px;">🏆</div>
+      <div id="winner-avatar" class="team-avatar-display lg" style="display:none;"></div>
+      <div style="font-size:0.85rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); font-weight:800;">Herzlichen Glückwunsch!</div>
+      <h2 id="winner-name" style="margin:8px 0 4px; font-size:2rem;">Team 1</h2>
+      <p id="winner-score" style="margin:0 0 20px; color:var(--muted); font-size:1.05rem;">hat 10 Punkte erreicht!</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button type="button" class="btn btn-gold" onclick="restartNewGame()">Neues Spiel</button>
+        <button type="button" class="btn btn-ghost" onclick="closeWinnerOverlay(); goToScreen('setup');">Zum Setup</button>
+        <button type="button" class="btn btn-ghost" onclick="closeWinnerOverlay()">Weiterspielen</button>
       </div>
-      <div id="qr-reader"></div>
-      <p id="scanner-hint" style="margin:0; font-size:0.9rem; color:var(--muted);">Halte die Karte vor die Kamera. Das Fenster schließt sich nach dem Scan automatisch.</p>
-      <div class="manual-row">
-        <input id="manual-input" type="text" placeholder="Oder Spotify-Link / Song eingeben..." onkeydown="if(event.key==='Enter'){handleManualSubmit();}" />
-        <button type="button" class="btn btn-primary" style="padding:10px 16px;" onclick="handleManualSubmit()">Los</button>
-      </div>
+    </div>
+  </div>
+
+  <!-- TURN-CHANGE INTERSTITIAL ("ZWISCHENBILD") -->
+  <div id="turn-overlay" class="turn-overlay" role="dialog" aria-live="polite" onclick="skipTurnInterstitial()">
+    <div id="turn-overlay-card" class="turn-overlay-card">
+      <div class="turn-overlay-kicker">✨ Nächste Runde</div>
+      <div id="turn-overlay-avatar" class="team-avatar-display xl"></div>
+      <h2 id="turn-overlay-headline" class="turn-overlay-headline">Team 1 ist dran!</h2>
+      <p class="turn-overlay-hint">Tippen zum Überspringen</p>
     </div>
   </div>
 
@@ -1209,126 +1454,96 @@
 
   <script>
     /* =========================================================================
-       KONFIGURATION & ZUSTAND (SILVESTER / CELEBRATION)
+       STATE & CONSTANTS
        ========================================================================= */
-    const COLORS = ['#f5d07a', '#10b981', '#f59e0b', '#e879f9', '#38bdf8', '#ef4444', '#fb923c', '#a78bfa'];
-    const STORAGE_KEY = 'qr_beat_quiz_celebration_v1';
+    const COLORS = [
+      '#7c3aed', '#ec4899', '#10b981', '#f59e0b', '#3b82f6',
+      '#ef4444', '#14b8a6', '#f97316', '#eab308', '#06b6d4'
+    ];
+    const STORAGE_KEY = 'beat_quiz_winter_v1';
     const PREVIEW_SECONDS = 30;
 
     let state = {
-      targetScore: 10,
-      activeTeamIndex: 0,
       teams: [
-        { id: 1, name: 'Team 1', score: 0, color: COLORS[0] },
-        { id: 2, name: 'Team 2', score: 0, color: COLORS[1] }
-      ]
+        { id: 1, name: 'Team 1', score: 0, color: COLORS[0], photo: null },
+        { id: 2, name: 'Team 2', score: 0, color: COLORS[1], photo: null }
+      ],
+      targetScore: 10,
+      activeTeamIndex: 0
     };
 
     let currentTrack = null;
-    let isRevealed = false;
     let timerInterval = null;
     let remainingTime = PREVIEW_SECONDS;
     let html5QrCode = null;
     let scannerRunning = false;
     let nextScanTimeout = null;
+    let colorPopoverTeamIdx = null;
+    let winnerShownForRun = false;
+    let turnOverlayTimeout = null;
+    let turnOverlayCallback = null;
 
     const audio = document.getElementById('audio-player');
 
     /* =========================================================================
-       WEB AUDIO: WARME CELEBRATION-HINTERGRUNDMUSIK, DUCKING & SOUNDS
+       WEB AUDIO API (AMBIENT MUSIC, MODERN CLICK, YAY, DÜ-DÜM)
        ========================================================================= */
     let audioCtx = null;
     let musicOn = true;
+    let musicStarted = false;
     let musicTimer = null;
     let musicGain = null;
-    let targetVol = 0.24;
-    let ambientStep = 0;
+    let targetVol = 0.25;
+    let noteStep = 0;
 
     function initAudioCtx() {
-      try {
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          audioCtx = new AC();
-          musicGain = audioCtx.createGain();
-          musicGain.gain.value = targetVol * 0.2;
-          musicGain.connect(audioCtx.destination);
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-      } catch (e) {}
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+        musicGain = audioCtx.createGain();
+        musicGain.gain.value = targetVol * 0.14;
+        musicGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (musicOn && !musicStarted) startMusicLoop();
     }
 
     function startMusicLoop() {
-      if (!musicOn) return;
-      initAudioCtx();
-      if (musicTimer) return;
-
+      if (!audioCtx) return;
+      musicStarted = true;
       const chords = [
         [261.63, 329.63, 392.00, 493.88], // Cmaj7
         [220.00, 261.63, 329.63, 392.00], // Am7
         [174.61, 220.00, 261.63, 329.63], // Fmaj7
         [196.00, 246.94, 293.66, 392.00]  // G6
       ];
-      const sparkles = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 783.99, 987.77];
-
-      const playBeat = () => {
+      clearInterval(musicTimer);
+      musicTimer = setInterval(() => {
         if (!musicOn || !audioCtx || audioCtx.state !== 'running') return;
-        try {
-          const now = audioCtx.currentTime;
-          const step = ambientStep % 8;
-          const chord = chords[Math.floor(ambientStep / 2) % chords.length];
-          ambientStep++;
-
-          // Warmes Champagner-Pad zu jedem Akkordwechsel
-          if (step % 2 === 0) {
-            const pFilter = audioCtx.createBiquadFilter();
-            pFilter.type = 'lowpass';
-            pFilter.frequency.setValueAtTime(760, now);
-            pFilter.frequency.linearRampToValueAtTime(420, now + 2.4);
-            pFilter.connect(musicGain);
-
-            chord.forEach(freq => {
-              const osc = audioCtx.createOscillator();
-              const g = audioCtx.createGain();
-              osc.type = 'triangle';
-              osc.frequency.value = freq * 0.5;
-              g.gain.setValueAtTime(0.0001, now);
-              g.gain.linearRampToValueAtTime(0.065, now + 0.35);
-              g.gain.exponentialRampToValueAtTime(0.0001, now + 2.45);
-              osc.connect(g);
-              g.connect(pFilter);
-              osc.start(now);
-              osc.stop(now + 2.5);
-            });
-          }
-
-          // Feiner, warmer Glanz-Ton (wie Sektperlen / Wunderkerzen)
-          const spFreq = sparkles[step];
-          const sOsc = audioCtx.createOscillator();
-          const sGain = audioCtx.createGain();
-          sOsc.type = 'sine';
-          sOsc.frequency.value = spFreq;
-          sGain.gain.setValueAtTime(0.0001, now);
-          sGain.gain.linearRampToValueAtTime(0.04, now + 0.04);
-          sGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
-          sOsc.connect(sGain);
-          sGain.connect(musicGain);
-          sOsc.start(now);
-          sOsc.stop(now + 1.1);
-        } catch (e) {}
-      };
-
-      playBeat();
-      musicTimer = setInterval(playBeat, 1150);
-    }
-
-    function stopMusicLoop() {
-      if (musicTimer) {
-        clearInterval(musicTimer);
-        musicTimer = null;
-      }
+        const chord = chords[noteStep % chords.length];
+        noteStep++;
+        const now = audioCtx.currentTime;
+        chord.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const g = audioCtx.createGain();
+          osc.type = i === 0 ? 'triangle' : 'sine';
+          osc.frequency.value = freq;
+          filter.type = 'lowpass';
+          filter.frequency.value = 1100;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.exponentialRampToValueAtTime(0.16, now + 0.35);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+          osc.connect(filter);
+          filter.connect(g);
+          g.connect(musicGain);
+          osc.start(now);
+          osc.stop(now + 2.3);
+        });
+      }, 2400);
     }
 
     function toggleMusic() {
@@ -1336,154 +1551,140 @@
       document.getElementById('btn-music').textContent = musicOn ? '🎵' : '🔇';
       if (musicOn) {
         initAudioCtx();
-        startMusicLoop();
+        if (!musicStarted) startMusicLoop();
       } else {
-        stopMusicLoop();
+        clearInterval(musicTimer);
+        musicStarted = false;
       }
     }
 
     function setMusicVolume(v) {
       targetVol = parseFloat(v);
       if (musicGain && audioCtx) {
-        try {
-          musicGain.gain.setTargetAtTime(targetVol * 0.2, audioCtx.currentTime, 0.12);
-        } catch (e) {}
+        musicGain.gain.setTargetAtTime(targetVol * 0.14, audioCtx.currentTime, 0.1);
       }
     }
 
     function duckMusic(active) {
       if (!musicGain || !audioCtx) return;
-      try {
-        const g = active ? 0.002 : targetVol * 0.2;
-        musicGain.gain.setTargetAtTime(g, audioCtx.currentTime, 0.18);
-      } catch (e) {}
+      const g = active ? 0.002 : targetVol * 0.14;
+      musicGain.gain.setTargetAtTime(g, audioCtx.currentTime, 0.15);
     }
 
-    // Moderner, taktiler Konsolen-Klickton (180Hz -> 120Hz + feiner Filter-Tick)
+    // Soft tactile console-style click (180Hz -> 120Hz)
     function playClickSound() {
-      try {
-        initAudioCtx();
-        if (!audioCtx || audioCtx.state !== 'running') return;
-        const now = audioCtx.currentTime;
-
-        const osc = audioCtx.createOscillator();
-        const oscGain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(180, now);
-        osc.frequency.exponentialRampToValueAtTime(120, now + 0.035);
-        oscGain.gain.setValueAtTime(0.0001, now);
-        oscGain.gain.linearRampToValueAtTime(0.045, now + 0.004);
-        oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
-        osc.connect(oscGain);
-        oscGain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.045);
-
-        const bufLen = Math.floor(audioCtx.sampleRate * 0.015);
-        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buf;
-        const flt = audioCtx.createBiquadFilter();
-        flt.type = 'bandpass';
-        flt.frequency.value = 1800;
-        flt.Q.value = 2.0;
-        const nGain = audioCtx.createGain();
-        nGain.gain.setValueAtTime(0.028, now);
-        nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
-        noise.connect(flt);
-        flt.connect(nGain);
-        nGain.connect(audioCtx.destination);
-        noise.start(now);
-      } catch (e) {}
+      initAudioCtx();
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(120, now + 0.045);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.09, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
     }
 
     function playEffect(type) {
-      try {
-        initAudioCtx();
-        if (!audioCtx || audioCtx.state !== 'running') return;
-        const now = audioCtx.currentTime;
+      initAudioCtx();
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
 
-        if (type === 'yay') {
-          const chord = [523.25, 659.25, 783.99, 1046.50];
-          chord.forEach((freq, i) => {
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            osc.type = i === 3 ? 'triangle' : 'sine';
-            const start = now + i * 0.065;
-            osc.frequency.setValueAtTime(freq, start);
-            g.gain.setValueAtTime(0.001, start);
-            g.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
-            g.gain.exponentialRampToValueAtTime(0.001, start + 0.7);
-            osc.connect(g);
-            g.connect(audioCtx.destination);
-            osc.start(start);
-            osc.stop(start + 0.74);
-          });
-        } else if (type === 'fail') {
-          const notes = [
-            { f: 293.66, start: 0, dur: 0.28 },
-            { f: 220.00, start: 0.28, dur: 0.55 }
-          ];
-          notes.forEach(n => {
-            const osc = audioCtx.createOscillator();
-            const filter = audioCtx.createBiquadFilter();
-            const g = audioCtx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(n.f, now + n.start);
-            if (n.start > 0) osc.frequency.linearRampToValueAtTime(195, now + n.start + n.dur);
-            filter.type = 'lowpass';
-            filter.frequency.value = 820;
-            g.gain.setValueAtTime(0.001, now + n.start);
-            g.gain.linearRampToValueAtTime(0.12, now + n.start + 0.03);
-            g.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
-            osc.connect(filter);
-            filter.connect(g);
-            g.connect(audioCtx.destination);
-            osc.start(now + n.start);
-            osc.stop(now + n.start + n.dur + 0.02);
-          });
-        } else if (type === 'reveal') {
+      if (type === 'yay') {
+        const chord = [523.25, 659.25, 783.99, 1046.50];
+        chord.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = i === 3 ? 'triangle' : 'sine';
+          const start = now + i * 0.07;
+          osc.frequency.setValueAtTime(freq, start);
+          g.gain.setValueAtTime(0.001, start);
+          g.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, start + 0.7);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.75);
+        });
+      } else if (type === 'fail') {
+        const notes = [
+          { f: 293.66, start: 0, dur: 0.28 },
+          { f: 220.00, start: 0.28, dur: 0.55 }
+        ];
+        notes.forEach(n => {
+          const osc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const g = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(n.f, now + n.start);
+          if (n.start > 0) osc.frequency.linearRampToValueAtTime(192, now + n.start + n.dur);
+          filter.type = 'lowpass';
+          filter.frequency.value = 820;
+          g.gain.setValueAtTime(0.001, now + n.start);
+          g.gain.linearRampToValueAtTime(0.13, now + n.start + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+          osc.connect(filter);
+          filter.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.02);
+        });
+      } else if (type === 'reveal') {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.08, now);
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      } else if (type === 'turn') {
+        // Classy golden chime/swosh for turn interstitial
+        const notes = [587.33, 880.00, 1174.66];
+        notes.forEach((f, i) => {
           const osc = audioCtx.createOscillator();
           const g = audioCtx.createGain();
           osc.type = 'sine';
+          const start = now + i * 0.065;
+          osc.frequency.setValueAtTime(f, start);
+          g.gain.setValueAtTime(0.001, start);
+          g.gain.exponentialRampToValueAtTime(0.11, start + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
           osc.connect(g);
           g.connect(audioCtx.destination);
-          g.gain.setValueAtTime(0.075, now);
-          osc.frequency.setValueAtTime(523.25, now);
-          osc.frequency.setValueAtTime(659.25, now + 0.09);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-          osc.start(now);
-          osc.stop(now + 0.38);
-        } else {
-          const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.connect(g);
-          g.connect(audioCtx.destination);
-          g.gain.setValueAtTime(0.075, now);
-          osc.frequency.setValueAtTime(320, now);
-          osc.frequency.setValueAtTime(220, now + 0.16);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-          osc.start(now);
-          osc.stop(now + 0.44);
-        }
-      } catch (e) {}
+          osc.start(start);
+          osc.stop(start + 0.58);
+        });
+      } else {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.08, now);
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.setValueAtTime(220, now + 0.16);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.start(now);
+        osc.stop(now + 0.44);
+      }
     }
 
-    document.addEventListener('pointerdown', (e) => {
-      try {
-        if (musicOn) startMusicLoop();
-        const btn = e.target.closest('button');
-        if (btn && !btn.disabled && btn.id !== 'btn-music') {
-          playClickSound();
-        }
-      } catch (err) {}
-    }, { passive: true });
+    document.addEventListener('pointerdown', () => initAudioCtx(), { once: true });
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('button') && !e.target.closest('#btn-music')) {
+        playClickSound();
+      }
+    });
 
     /* =========================================================================
-       PERSISTENCE (localStorage)
+       PERSISTENCE
        ========================================================================= */
     function loadState() {
       try {
@@ -1491,13 +1692,17 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.teams) && parsed.teams.length > 0) {
-            state = parsed;
-            if (state.targetScore !== 10 && state.targetScore !== 20) state.targetScore = 10;
-            if (typeof state.activeTeamIndex !== 'number' || state.activeTeamIndex < 0 || state.activeTeamIndex >= state.teams.length) {
-              state.activeTeamIndex = 0;
-            }
-            const btnContinue = document.getElementById('btn-continue');
-            if (btnContinue) btnContinue.style.display = 'inline-flex';
+            state.teams = parsed.teams.map(t => ({
+              id: t.id,
+              name: t.name || 'Team',
+              score: typeof t.score === 'number' ? t.score : 0,
+              color: t.color || COLORS[0],
+              photo: t.photo || null
+            }));
+            state.targetScore = parsed.targetScore === 20 ? 20 : 10;
+            state.activeTeamIndex = typeof parsed.activeTeamIndex === 'number' ? parsed.activeTeamIndex : 0;
+            ensureValidActiveTeam();
+            document.getElementById('btn-continue').style.display = 'inline-flex';
           }
         }
       } catch (e) {}
@@ -1509,89 +1714,88 @@
       } catch (e) {}
     }
 
-    function setTargetScore(score) {
-      state.targetScore = score === 20 ? 20 : 10;
-      saveState();
-      updateTargetScoreUI();
-    }
-
-    function updateTargetScoreUI() {
-      const target = state.targetScore === 20 ? 20 : 10;
-      const b10 = document.getElementById('mode-btn-10');
-      const b20 = document.getElementById('mode-btn-20');
-      if (b10) b10.classList.toggle('active', target === 10);
-      if (b20) b20.classList.toggle('active', target === 20);
-      const topBadge = document.getElementById('topbar-target-badge');
-      const scoreBadge = document.getElementById('scoreboard-target-badge');
-      if (topBadge) topBadge.textContent = `Ziel: ${target} Pkt.`;
-      if (scoreBadge) scoreBadge.textContent = `Ziel: ${target} Pkt.`;
-    }
-
-    /* =========================================================================
-       RUNDEN-MODUS & NAVIGATION
-       ========================================================================= */
     function ensureValidActiveTeam() {
       if (!state.teams.length) return;
-      if (typeof state.activeTeamIndex !== 'number' || state.activeTeamIndex < 0 || state.activeTeamIndex >= state.teams.length) {
+      if (state.activeTeamIndex < 0 || state.activeTeamIndex >= state.teams.length) {
         state.activeTeamIndex = 0;
       }
     }
 
-    function nextTurn(manual = false) {
-      if (!state.teams.length) return;
-      state.activeTeamIndex = (state.activeTeamIndex + 1) % state.teams.length;
-      saveState();
-      renderScoreboard();
-      if (manual) {
-        const active = state.teams[state.activeTeamIndex];
-        showToast(`🎯 ${active.name} ist dran`, false, 900);
-      }
-    }
-
+    /* =========================================================================
+       NAVIGATION & SETUP
+       ========================================================================= */
     function goToScreen(name) {
       clearTimeout(nextScanTimeout);
+      closeColorPopover();
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById('screen-' + name);
       if (target) target.classList.add('active');
       window.scrollTo(0, 0);
       if (name === 'setup') renderSetup();
-      if (name === 'game') renderScoreboard();
+      if (name === 'game') {
+        updateTargetScoreUI();
+        renderScoreboard();
+      }
       if (name !== 'game') closeScanner();
+      if (name === 'start') {
+        resizeSnow();
+        drawSnowCap();
+      }
+    }
+
+    function setTargetScore(val) {
+      state.targetScore = val === 20 ? 20 : 10;
+      winnerShownForRun = false;
+      saveState();
+      updateTargetScoreUI();
+    }
+
+    function updateTargetScoreUI() {
+      document.getElementById('target-10').classList.toggle('active', state.targetScore === 10);
+      document.getElementById('target-20').classList.toggle('active', state.targetScore === 20);
+      document.getElementById('target-badge').textContent = `Ziel: ${state.targetScore} Pkt.`;
     }
 
     function startGame() {
-      ensureValidActiveTeam();
+      closeColorPopover();
       saveState();
       goToScreen('game');
+      showTurnInterstitial(state.activeTeamIndex, true, null);
     }
 
-    /* =========================================================================
-       TEAM-SETUP & SCOREBOARD
-       ========================================================================= */
     function changeTeamCount(delta) {
       const next = state.teams.length + delta;
       if (next < 1 || next > 12) return;
       if (delta > 0) {
         state.teams.push({
-          id: Date.now() + Math.floor(Math.random() * 1000),
+          id: Date.now() + Math.random(),
           name: 'Team ' + next,
           score: 0,
-          color: COLORS[(next - 1) % COLORS.length]
+          color: COLORS[(next - 1) % COLORS.length],
+          photo: null
         });
       } else {
         state.teams.pop();
-        if (state.activeTeamIndex >= state.teams.length) state.activeTeamIndex = 0;
+        ensureValidActiveTeam();
       }
+      closeColorPopover();
       saveState();
       renderSetup();
     }
 
-    function cycleColor(idx) {
-      const cur = COLORS.indexOf(state.teams[idx].color);
-      state.teams[idx].color = COLORS[(cur + 1) % COLORS.length];
+    function updateTeamName(idx, val) {
+      if (!state.teams[idx]) return;
+      state.teams[idx].name = val;
       saveState();
-      renderSetup();
-      renderScoreboard();
+      updateTurnBannerAndResolveButtons();
+    }
+
+    function isLightColor(hex) {
+      if (!hex || hex.length < 7) return false;
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return (r * 299 + g * 587 + b * 114) / 1000 > 155;
     }
 
     function renderSetup() {
@@ -1602,22 +1806,300 @@
       state.teams.forEach((team, idx) => {
         const row = document.createElement('div');
         row.className = 'team-setup-row';
+        const hasPhoto = Boolean(team.photo);
+        const bgStyle = hasPhoto
+          ? `background-image:url('${team.photo}'); border-color:${team.color}; box-shadow:0 0 12px ${team.color}66;`
+          : `background:${team.color}; border-color:${team.color}; box-shadow:0 0 10px ${team.color}55;`;
         row.innerHTML = `
-          <div class="color-dot" style="background:${team.color}" title="Farbe wechseln" onclick="cycleColor(${idx})"></div>
-          <input class="team-name-input" type="text" value="${escapeHtml(team.name)}" oninput="updateTeamName(${idx}, this.value)" />
+          <button type="button" class="team-avatar-btn${hasPhoto ? ' has-photo' : ''}" style="${bgStyle}" title="Selfie & Farbe wählen" aria-label="Avatar für ${escapeHtml(team.name)} ändern" onclick="openColorPopover(event, ${idx})">
+            <span class="team-avatar-cam">📷</span>
+          </button>
+          <input class="team-name-input" type="text" style="color:${team.color};" value="${escapeHtml(team.name)}" oninput="updateTeamName(${idx}, this.value)" />
         `;
         list.appendChild(row);
       });
     }
 
-    function updateTeamName(idx, val) {
-      state.teams[idx].name = val;
-      saveState();
-      updateTurnBannerAndResolveButtons();
+    /* =========================================================================
+       FLOATING COLOR PALETTE & SELFIE POPOVER
+       ========================================================================= */
+    function openColorPopover(event, teamIdx) {
+      event.stopPropagation();
+      const popover = document.getElementById('color-popover');
+      const grid = document.getElementById('color-swatch-grid');
+      const customInput = document.getElementById('color-custom-input');
+      const removeBtn = document.getElementById('btn-remove-photo');
+      const team = state.teams[teamIdx];
+      if (!team) return;
+
+      if (colorPopoverTeamIdx === teamIdx && popover.classList.contains('open')) {
+        closeColorPopover();
+        return;
+      }
+
+      colorPopoverTeamIdx = teamIdx;
+      removeBtn.style.display = team.photo ? 'flex' : 'none';
+
+      grid.innerHTML = '';
+      COLORS.forEach(hex => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'color-swatch' + (team.color.toLowerCase() === hex.toLowerCase() ? ' selected' : '');
+        btn.style.background = hex;
+        btn.title = hex;
+        btn.onclick = () => applyTeamColor(teamIdx, hex, true);
+        grid.appendChild(btn);
+      });
+
+      customInput.value = /^#[0-9a-f]{6}$/i.test(team.color) ? team.color : '#7c3aed';
+      customInput.oninput = (e) => applyTeamColor(teamIdx, e.target.value, false);
+
+      popover.classList.add('open');
+
+      const rect = event.currentTarget.getBoundingClientRect();
+      const popW = popover.offsetWidth || 248;
+      const popH = popover.offsetHeight || 260;
+      let left = rect.left;
+      let top = rect.bottom + 8;
+      if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+      if (left < 12) left = 12;
+      if (top + popH > window.innerHeight - 12) top = rect.top - popH - 8;
+      if (top < 12) top = 12;
+      popover.style.left = left + 'px';
+      popover.style.top = top + 'px';
     }
 
-    function isLightColor(hex) {
-      return hex === '#f5d07a' || hex === '#f59e0b' || hex === '#38bdf8' || hex === '#10b981' || hex === '#e879f9';
+    function triggerSelfieCapture() {
+      if (colorPopoverTeamIdx === null) return;
+      const input = document.getElementById('selfie-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    function handleSelfieSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      const idx = colorPopoverTeamIdx;
+      if (!file || idx === null || !state.teams[idx]) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 160;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          state.teams[idx].photo = dataUrl;
+          saveState();
+          if (document.getElementById('screen-setup').classList.contains('active')) renderSetup();
+          if (document.getElementById('screen-game').classList.contains('active')) renderScoreboard();
+          closeColorPopover();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeTeamPhoto() {
+      if (colorPopoverTeamIdx === null || !state.teams[colorPopoverTeamIdx]) return;
+      state.teams[colorPopoverTeamIdx].photo = null;
+      saveState();
+      if (document.getElementById('screen-setup').classList.contains('active')) renderSetup();
+      if (document.getElementById('screen-game').classList.contains('active')) renderScoreboard();
+      closeColorPopover();
+    }
+
+    function applyTeamColor(teamIdx, hex, shouldClose) {
+      if (!state.teams[teamIdx]) return;
+      state.teams[teamIdx].color = hex;
+      saveState();
+      if (document.getElementById('screen-setup').classList.contains('active')) renderSetup();
+      if (document.getElementById('screen-game').classList.contains('active')) renderScoreboard();
+      if (shouldClose) closeColorPopover();
+    }
+
+    function closeColorPopover() {
+      colorPopoverTeamIdx = null;
+      document.getElementById('color-popover').classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const popover = document.getElementById('color-popover');
+      if (!popover.classList.contains('open')) return;
+      if (!popover.contains(e.target) && !e.target.closest('.team-avatar-btn') && !e.target.closest('.color-dot')) {
+        closeColorPopover();
+      }
+    });
+
+    /* =========================================================================
+       TURN-CHANGE INTERSTITIAL ("ZWISCHENBILD")
+       ========================================================================= */
+    function showTurnInterstitial(teamIdx, isFirstRound, onDone) {
+      const team = state.teams[teamIdx];
+      if (!team) {
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
+      clearTimeout(turnOverlayTimeout);
+      turnOverlayCallback = onDone || null;
+
+      const overlay = document.getElementById('turn-overlay');
+      const card = document.getElementById('turn-overlay-card');
+      const avatar = document.getElementById('turn-overlay-avatar');
+      const headline = document.getElementById('turn-overlay-headline');
+
+      overlay.style.background = `radial-gradient(circle at 50% 42%, ${team.color}38 0%, rgba(6, 6, 11, 0.94) 64%)`;
+      card.style.borderColor = team.color;
+      card.style.boxShadow = `0 24px 64px rgba(0, 0, 0, 0.82), 0 0 44px ${team.color}44`;
+
+      avatar.style.borderColor = team.color;
+      avatar.style.boxShadow = `0 0 28px ${team.color}77`;
+      if (team.photo) {
+        avatar.style.backgroundImage = `url('${team.photo}')`;
+        avatar.style.backgroundColor = '#18161d';
+        avatar.textContent = '';
+      } else {
+        avatar.style.backgroundImage = 'none';
+        avatar.style.backgroundColor = team.color;
+        avatar.textContent = '🎤';
+      }
+
+      const safeName = escapeHtml(team.name);
+      headline.innerHTML = isFirstRound
+        ? `<span style="color:${team.color}">${safeName}</span> ist dran!`
+        : `<span style="color:${team.color}">${safeName}</span>, du bist jetzt dran!`;
+
+      overlay.classList.add('open');
+      playEffect('turn');
+
+      turnOverlayTimeout = setTimeout(() => {
+        skipTurnInterstitial();
+      }, 1800);
+    }
+
+    function skipTurnInterstitial() {
+      const overlay = document.getElementById('turn-overlay');
+      if (!overlay.classList.contains('open')) return;
+      clearTimeout(turnOverlayTimeout);
+      overlay.classList.remove('open');
+      const cb = turnOverlayCallback;
+      turnOverlayCallback = null;
+      if (typeof cb === 'function') cb();
+    }
+
+    /* =========================================================================
+       SCOREBOARD, TURN LOGIC & WINNER
+       ========================================================================= */
+    function addTeamInline() {
+      changeTeamCount(1);
+      renderScoreboard();
+    }
+
+    function nextTeam() {
+      if (!state.teams.length) return;
+      state.activeTeamIndex = (state.activeTeamIndex + 1) % state.teams.length;
+      saveState();
+      renderScoreboard();
+    }
+
+    function adjustScore(idx, delta) {
+      if (!state.teams[idx]) return;
+      state.teams[idx].score = Math.max(0, state.teams[idx].score + delta);
+      saveState();
+      renderScoreboard();
+      if (delta > 0) checkWinner(idx);
+    }
+
+    function resetScores() {
+      state.teams.forEach(t => t.score = 0);
+      state.activeTeamIndex = 0;
+      winnerShownForRun = false;
+      saveState();
+      renderScoreboard();
+    }
+
+    function checkWinner(idx) {
+      const team = state.teams[idx];
+      if (!team || winnerShownForRun) return false;
+      if (team.score >= state.targetScore) {
+        winnerShownForRun = true;
+        clearTimeout(nextScanTimeout);
+        stopPlayback();
+        closeScanner();
+        document.getElementById('winner-name').textContent = team.name;
+        document.getElementById('winner-name').style.color = team.color;
+        document.getElementById('winner-score').textContent = `hat ${team.score} Punkte erreicht!`;
+        const winAvatar = document.getElementById('winner-avatar');
+        if (team.photo) {
+          winAvatar.style.display = 'inline-flex';
+          winAvatar.style.backgroundImage = `url('${team.photo}')`;
+          winAvatar.style.borderColor = team.color;
+          winAvatar.style.boxShadow = `0 0 24px ${team.color}77`;
+        } else {
+          winAvatar.style.display = 'none';
+          winAvatar.style.backgroundImage = 'none';
+        }
+        document.getElementById('winner-overlay').classList.add('open');
+        playEffect('yay');
+        launchConfetti();
+        setTimeout(() => launchConfetti(), 520);
+        return true;
+      }
+      return false;
+    }
+
+    function closeWinnerOverlay() {
+      document.getElementById('winner-overlay').classList.remove('open');
+    }
+
+    function restartNewGame() {
+      closeWinnerOverlay();
+      resetScores();
+      resetPlayerUI();
+      setStatus('Neues Spiel! Tippe unten auf „Nächste Karte scannen“.');
+    }
+
+    function awardPointAndAdvance(idx) {
+      const team = state.teams[idx];
+      if (!team) return;
+      document.getElementById('resolve-box').classList.remove('show');
+      team.score += 1;
+      saveState();
+      renderScoreboard();
+
+      if (checkWinner(idx)) return;
+
+      playEffect('yay');
+      launchConfetti();
+      showToast(`🎉 YAY! +1 ${team.name}`, false, 1400);
+      state.activeTeamIndex = (state.activeTeamIndex + 1) % state.teams.length;
+      saveState();
+      renderScoreboard();
+
+      clearTimeout(nextScanTimeout);
+      nextScanTimeout = setTimeout(() => {
+        showTurnInterstitial(state.activeTeamIndex, false, () => openScanner());
+      }, 1450);
+    }
+
+    function handleWrongAndNext() {
+      document.getElementById('resolve-box').classList.remove('show');
+      playEffect('fail');
+      showToast('Dü-düm! Leider falsch 😢', true, 1100);
+      state.activeTeamIndex = (state.activeTeamIndex + 1) % state.teams.length;
+      saveState();
+      renderScoreboard();
+
+      clearTimeout(nextScanTimeout);
+      nextScanTimeout = setTimeout(() => {
+        showTurnInterstitial(state.activeTeamIndex, false, () => openScanner());
+      }, 1150);
     }
 
     function updateTurnBannerAndResolveButtons() {
@@ -1626,97 +2108,71 @@
       if (!activeTeam) return;
 
       const banner = document.getElementById('turn-banner');
-      const dot = document.getElementById('turn-dot');
-      const text = document.getElementById('turn-banner-text');
-      if (banner && dot && text) {
-        banner.style.borderColor = activeTeam.color;
-        dot.style.background = activeTeam.color;
-        dot.style.color = activeTeam.color;
-        text.textContent = `🎯 ${activeTeam.name} ist dran`;
+      banner.style.borderColor = activeTeam.color;
+      banner.style.boxShadow = `0 8px 24px ${activeTeam.color}33`;
+      const avatarEl = document.getElementById('turn-banner-avatar');
+      avatarEl.style.borderColor = activeTeam.color;
+      avatarEl.style.boxShadow = `0 0 12px ${activeTeam.color}66`;
+      if (activeTeam.photo) {
+        avatarEl.style.backgroundImage = `url('${activeTeam.photo}')`;
+        avatarEl.style.backgroundColor = '#18161d';
+      } else {
+        avatarEl.style.backgroundImage = 'none';
+        avatarEl.style.backgroundColor = activeTeam.color;
       }
+      document.getElementById('turn-banner-text').innerHTML = `🎯 <span style="color:${activeTeam.color}">${escapeHtml(activeTeam.name)}</span> ist dran`;
 
-      const activeBtn = document.getElementById('btn-active-correct');
-      if (activeBtn) {
-        activeBtn.textContent = `✓ Richtig (+1 für ${activeTeam.name})`;
-        activeBtn.style.background = activeTeam.color;
-        activeBtn.style.color = isLightColor(activeTeam.color) ? '#110e08' : '#fff';
-      }
+      document.getElementById('btn-active-correct').textContent = `✓ Richtig (+1 für ${activeTeam.name})`;
 
       const stealSection = document.getElementById('steal-section');
       const pointBtns = document.getElementById('point-buttons');
-      if (pointBtns && stealSection) {
-        pointBtns.innerHTML = '';
-        const otherTeams = state.teams
-          .map((t, i) => ({ team: t, idx: i }))
-          .filter(item => item.idx !== state.activeTeamIndex);
+      pointBtns.innerHTML = '';
+      const others = state.teams
+        .map((t, i) => ({ team: t, idx: i }))
+        .filter(x => x.idx !== state.activeTeamIndex);
 
-        if (otherTeams.length === 0) {
-          stealSection.style.display = 'none';
-        } else {
-          stealSection.style.display = 'block';
-          otherTeams.forEach(({ team, idx }) => {
-            const pBtn = document.createElement('button');
-            pBtn.type = 'button';
-            pBtn.className = 'btn';
-            pBtn.style.padding = '8px 12px';
-            pBtn.style.fontSize = '0.86rem';
-            pBtn.style.borderRadius = '999px';
-            pBtn.style.background = team.color;
-            pBtn.style.color = isLightColor(team.color) ? '#110e08' : '#fff';
-            pBtn.textContent = '+1 ' + team.name;
-            pBtn.onclick = () => awardPointAndAdvance(idx);
-            pointBtns.appendChild(pBtn);
-          });
-        }
+      if (others.length === 0) {
+        stealSection.style.display = 'none';
+      } else {
+        stealSection.style.display = 'block';
+        others.forEach(({ team, idx }) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn';
+          b.style.padding = '8px 12px';
+          b.style.fontSize = '0.86rem';
+          b.style.borderRadius = '999px';
+          b.style.background = team.color;
+          b.style.color = isLightColor(team.color) ? '#14100b' : '#ffffff';
+          b.textContent = `+1 ${team.name}`;
+          b.onclick = () => awardPointAndAdvance(idx);
+          pointBtns.appendChild(b);
+        });
       }
-    }
-
-    function addTeamInline() {
-      changeTeamCount(1);
-      renderScoreboard();
-    }
-
-    function adjustScore(idx, delta) {
-      state.teams[idx].score = Math.max(0, state.teams[idx].score + delta);
-      saveState();
-      renderScoreboard();
-      if (delta > 0 && state.teams[idx].score >= state.targetScore) {
-        showWinner(state.teams[idx]);
-      }
-    }
-
-    function resetScores() {
-      state.teams.forEach(t => { t.score = 0; });
-      state.activeTeamIndex = 0;
-      saveState();
-      renderScoreboard();
     }
 
     function renderScoreboard() {
       ensureValidActiveTeam();
-      updateTargetScoreUI();
-      updateTurnBannerAndResolveButtons();
-
       const maxScore = Math.max(...state.teams.map(t => t.score), 0);
       const list = document.getElementById('team-list');
-      if (!list) return;
-
       list.innerHTML = '';
+
       state.teams.forEach((team, idx) => {
         const isLeader = maxScore > 0 && team.score === maxScore;
         const isActive = idx === state.activeTeamIndex;
         const card = document.createElement('div');
-        card.className = 'team-card' + (isLeader ? ' leader' : '');
+        card.className = 'team-card' + (isActive ? ' active-turn' : '');
         card.style.borderLeftColor = team.color;
-        if (isActive) {
-          card.style.borderColor = team.color;
-          card.style.boxShadow = `0 0 18px ${team.color}44`;
-        }
+        if (isActive) card.style.boxShadow = `0 0 18px ${team.color}38`;
+
         card.innerHTML = `
           <div class="team-info-wrap">
+            <button type="button" class="team-avatar-btn sm${team.photo ? ' has-photo' : ''}" style="${team.photo ? `background-image:url('${team.photo}'); border-color:${team.color}; box-shadow:0 0 10px ${team.color}66;` : `background:${team.color}; border-color:${team.color};`}" title="Selfie & Farbe wählen" aria-label="Avatar für ${escapeHtml(team.name)} ändern" onclick="openColorPopover(event, ${idx})">
+              <span class="team-avatar-cam">📷</span>
+            </button>
             <span>${isLeader ? '👑' : ''}</span>
-            <input class="team-name-input" style="font-size:0.96rem;" value="${escapeHtml(team.name)}" oninput="updateTeamName(${idx}, this.value)" />
-            ${isActive ? `<span class="turn-badge" style="background:${team.color}; color:${isLightColor(team.color) ? '#110e08' : '#fff'};">DRAN</span>` : ''}
+            <input class="team-name-input" style="font-size:0.95rem; color:${team.color};" value="${escapeHtml(team.name)}" oninput="updateTeamName(${idx}, this.value)" />
+            ${isActive ? `<span class="turn-badge" style="background:${team.color}; color:${isLightColor(team.color) ? '#14100b' : '#fff'};">DRAN</span>` : ''}
           </div>
           <div class="team-score-controls">
             <button type="button" class="score-btn" onclick="adjustScore(${idx}, -1)">−</button>
@@ -1726,75 +2182,8 @@
         `;
         list.appendChild(card);
       });
-    }
 
-    function handleActiveTeamCorrect() {
-      ensureValidActiveTeam();
-      awardPointAndAdvance(state.activeTeamIndex);
-    }
-
-    function awardPointAndAdvance(teamIdx) {
-      document.getElementById('resolve-box').classList.remove('show');
-      const team = state.teams[teamIdx];
-      if (!team) return;
-
-      team.score += 1;
-      saveState();
-
-      if (team.score >= state.targetScore) {
-        renderScoreboard();
-        showWinner(team);
-        return;
-      }
-
-      playEffect('yay');
-      launchConfetti();
-      showToast(`✨ YAY! +1 ${team.name}`, false, 1400);
-      nextTurn(false);
-      clearTimeout(nextScanTimeout);
-      nextScanTimeout = setTimeout(() => nextCardScan(), 1600);
-    }
-
-    function handleWrongAndNext() {
-      document.getElementById('resolve-box').classList.remove('show');
-      playEffect('fail');
-      nextTurn(false);
-      const nextTeam = state.teams[state.activeTeamIndex];
-      showToast(`Dü-düm! Weiter: ${nextTeam ? nextTeam.name : ''}`, true, 1150);
-      clearTimeout(nextScanTimeout);
-      nextScanTimeout = setTimeout(() => nextCardScan(), 1200);
-    }
-
-    function showWinner(team) {
-      clearTimeout(nextScanTimeout);
-      stopPlayback();
-      closeScanner();
-      const modal = document.getElementById('winner-modal');
-      const nameEl = document.getElementById('winner-team-name');
-      const subEl = document.getElementById('winner-team-sub');
-      nameEl.textContent = team.name;
-      nameEl.style.color = team.color;
-      subEl.textContent = `hat mit ${team.score} Punkten gewonnen!`;
-      modal.classList.add('open');
-      playEffect('yay');
-      launchConfetti(220);
-      setTimeout(() => launchConfetti(140), 700);
-    }
-
-    function closeWinnerModal() {
-      document.getElementById('winner-modal').classList.remove('open');
-    }
-
-    function startNewGameResetScores() {
-      closeWinnerModal();
-      resetScores();
-      resetPlayerUI();
-      setStatus('Neues Spiel gestartet! Scanne die erste Karte.');
-    }
-
-    function winnerToSetup() {
-      closeWinnerModal();
-      goToScreen('setup');
+      updateTurnBannerAndResolveButtons();
     }
 
     function escapeHtml(str) {
@@ -1803,115 +2192,7 @@
       })[s]);
     }
 
-    /* =========================================================================
-       GOLDENE FUNKEN & CHAMPAGNER-STERNCHEN CANVAS (HINTERGRUND)
-       ========================================================================= */
-    const sparksCanvas = document.getElementById('sparks-canvas');
-    const sCtx = sparksCanvas.getContext('2d');
-    let sparks = [];
-
-    function resizeSparks() {
-      sparksCanvas.width = window.innerWidth;
-      sparksCanvas.height = window.innerHeight;
-    }
-
-    function createSpark(randomY = false) {
-      const isStar = Math.random() < 0.22;
-      const isBokeh = !isStar && Math.random() < 0.28;
-      return {
-        x: Math.random() * sparksCanvas.width,
-        y: randomY ? Math.random() * sparksCanvas.height : sparksCanvas.height + 16,
-        size: isBokeh ? 5 + Math.random() * 8 : isStar ? 4 + Math.random() * 5 : 1.4 + Math.random() * 2.2,
-        vy: isBokeh ? 0.25 + Math.random() * 0.45 : 0.45 + Math.random() * 0.85,
-        vx: (Math.random() - 0.5) * 0.35,
-        alpha: 0.22 + Math.random() * 0.55,
-        phase: Math.random() * Math.PI * 2,
-        twinkleSpeed: 0.02 + Math.random() * 0.035,
-        isStar,
-        isBokeh,
-        color: Math.random() < 0.7 ? '#f5d07a' : (Math.random() < 0.5 ? '#fde68a' : '#f59e0b')
-      };
-    }
-
-    function initSparks() {
-      resizeSparks();
-      sparks = [];
-      const count = Math.min(58, Math.max(28, Math.floor(window.innerWidth / 24)));
-      for (let i = 0; i < count; i++) {
-        sparks.push(createSpark(true));
-      }
-    }
-
-    function drawFourPointStar(ctx, x, y, r, color, alpha) {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
-      ctx.shadowColor = '#f5d07a';
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      for (let i = 0; i < 4; i++) {
-        const angle = (i * Math.PI) / 2;
-        const inner = angle + Math.PI / 4;
-        ctx.lineTo(x + Math.cos(angle) * r, y + Math.sin(angle) * r);
-        ctx.lineTo(x + Math.cos(inner) * (r * 0.28), y + Math.sin(inner) * (r * 0.28));
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function animateSparks() {
-      sCtx.clearRect(0, 0, sparksCanvas.width, sparksCanvas.height);
-      for (let i = 0; i < sparks.length; i++) {
-        const p = sparks[i];
-        p.y -= p.vy;
-        p.x += p.vx + Math.sin(p.phase) * 0.14;
-        p.phase += p.twinkleSpeed;
-
-        const pulse = 0.55 + 0.45 * Math.sin(p.phase * 1.4);
-        const alpha = p.alpha * pulse;
-
-        if (p.isStar) {
-          drawFourPointStar(sCtx, p.x, p.y, p.size, p.color, alpha);
-        } else if (p.isBokeh) {
-          sCtx.save();
-          sCtx.globalAlpha = alpha * 0.34;
-          const grad = sCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
-          grad.addColorStop(0, p.color);
-          grad.addColorStop(1, 'transparent');
-          sCtx.fillStyle = grad;
-          sCtx.beginPath();
-          sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          sCtx.fill();
-          sCtx.restore();
-        } else {
-          sCtx.save();
-          sCtx.globalAlpha = alpha;
-          sCtx.fillStyle = p.color;
-          sCtx.shadowColor = '#f5d07a';
-          sCtx.shadowBlur = 7;
-          sCtx.beginPath();
-          sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          sCtx.fill();
-          sCtx.restore();
-        }
-
-        if (p.y < -20 || p.x < -20 || p.x > sparksCanvas.width + 20) {
-          sparks[i] = createSpark(false);
-        }
-      }
-      requestAnimationFrame(animateSparks);
-    }
-
-    window.addEventListener('resize', () => {
-      resizeSparks();
-      resizeConfetti();
-    });
-
-    /* =========================================================================
-       GOLDENES KONFETTI & TOAST
-       ========================================================================= */
-    function showToast(text, isFail = false, duration = 1400) {
+    function showToast(text, isFail = false, duration = 1300) {
       const toast = document.getElementById('feedback-toast');
       toast.textContent = text;
       toast.classList.toggle('fail', isFail);
@@ -1919,59 +2200,8 @@
       setTimeout(() => toast.classList.remove('show'), duration);
     }
 
-    const confettiCanvas = document.getElementById('confetti-canvas');
-    const cCtx = confettiCanvas.getContext('2d');
-    let confettiPieces = [];
-    let confettiAnimId = null;
-
-    function resizeConfetti() {
-      confettiCanvas.width = window.innerWidth;
-      confettiCanvas.height = window.innerHeight;
-    }
-
-    function launchConfetti(count = 115) {
-      resizeConfetti();
-      const palette = ['#f5d07a', '#d4a843', '#fff6dc', '#f59e0b', '#ffffff', '#d97706'];
-      for (let i = 0; i < count; i++) {
-        confettiPieces.push({
-          x: Math.random() * confettiCanvas.width,
-          y: -20 - Math.random() * 140,
-          w: 7 + Math.random() * 7,
-          h: 6 + Math.random() * 9,
-          color: palette[Math.floor(Math.random() * palette.length)],
-          vx: (Math.random() - 0.5) * 4,
-          vy: 3.5 + Math.random() * 4.5,
-          rot: Math.random() * 360,
-          rotSpeed: (Math.random() - 0.5) * 10
-        });
-      }
-      if (!confettiAnimId) animateConfetti();
-    }
-
-    function animateConfetti() {
-      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      confettiPieces.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.rotSpeed;
-        cCtx.save();
-        cCtx.translate(p.x, p.y);
-        cCtx.rotate((p.rot * Math.PI) / 180);
-        cCtx.fillStyle = p.color;
-        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        cCtx.restore();
-      });
-      confettiPieces = confettiPieces.filter(p => p.y < confettiCanvas.height + 30);
-      if (confettiPieces.length > 0) {
-        confettiAnimId = requestAnimationFrame(animateConfetti);
-      } else {
-        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-        confettiAnimId = null;
-      }
-    }
-
     /* =========================================================================
-       QR-SCANNER OVERLAY (html5-qrcode)
+       QR SCANNER, HITSTER & SPOTIFY/ITUNES
        ========================================================================= */
     async function openScanner() {
       clearTimeout(nextScanTimeout);
@@ -1981,44 +2211,30 @@
       modal.classList.add('open');
       hint.textContent = 'Kamera wird gestartet…';
 
-      if (typeof Html5Qrcode === 'undefined') {
-        hint.textContent = 'QR-Bibliothek konnte nicht geladen werden. Bitte unten manuell eingeben.';
-        return;
-      }
-
       if (!html5QrCode) {
         html5QrCode = new Html5Qrcode('qr-reader');
       }
-
       try {
         await html5QrCode.start(
           { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 230, height: 230 } },
+          { fps: 10, qrbox: { width: 240, height: 240 } },
           onScanSuccess,
           () => {}
         );
         scannerRunning = true;
-        hint.textContent = 'Halte den QR-Code der Karte in den Rahmen.';
+        hint.textContent = 'Halte die Karte vor die Kamera.';
       } catch (err) {
         scannerRunning = false;
-        hint.textContent = 'Kamera konnte nicht gestartet werden. Bitte Zugriff erlauben oder unten manuell eingeben.';
+        hint.textContent = 'Kamera konnte nicht gestartet werden. Bitte Zugriff erlauben oder unten eingeben.';
       }
     }
 
     async function closeScanner() {
-      const modal = document.getElementById('scanner-modal');
-      if (modal) modal.classList.remove('open');
+      document.getElementById('scanner-modal').classList.remove('open');
       if (html5QrCode && scannerRunning) {
-        try {
-          await html5QrCode.stop();
-        } catch (e) {}
+        try { await html5QrCode.stop(); } catch (e) {}
         scannerRunning = false;
       }
-    }
-
-    function nextCardScan() {
-      document.getElementById('resolve-box').classList.remove('show');
-      openScanner();
     }
 
     async function onScanSuccess(decodedText) {
@@ -2027,41 +2243,37 @@
     }
 
     function handleManualSubmit() {
-      const input = document.getElementById('manual-input');
-      const val = input.value.trim();
+      const val = document.getElementById('manual-input').value.trim();
       if (!val) return;
-      input.value = '';
+      document.getElementById('manual-input').value = '';
       closeScanner();
       handleScannedValue(val);
     }
 
-    function handleHitsterManualSubmit() {
-      const input = document.getElementById('hitster-manual-input');
-      const val = input.value.trim();
-      if (!val) return;
-      input.value = '';
-      document.getElementById('hitster-box').classList.remove('show');
-      loadTrackByQuery(val);
+    function searchFromHitsterBox() {
+      const q = document.getElementById('hitster-query-input').value.trim();
+      if (!q) return;
+      loadTrackByQuery(q);
     }
 
     async function handleScannedValue(text) {
-      setStatus('Song wird gesucht…');
+      setStatus('Song wird geprüft…');
       resetPlayerUI();
 
-      const lower = String(text).toLowerCase();
-      if (lower.includes('hitstergame.com') || lower.includes('hitster.de') || lower.includes('hitster.')) {
-        const hitsterBox = document.getElementById('hitster-box');
-        const hitsterLink = document.getElementById('hitster-open-link');
-        const safeUrl = /^https?:\/\//i.test(text) ? text : `https://${text}`;
-        hitsterLink.href = safeUrl;
-        hitsterBox.classList.add('show');
-        document.getElementById('track-title').textContent = 'Original Hitster-Karte';
-        document.getElementById('track-artist').textContent = 'Öffne den Link oder gib den Song unten ein.';
-        setStatus('Hitster-QR erkannt – bereit zum Öffnen oder Suchen.');
+      // Original Hitster QR-code detection
+      if (/hitstergame\.com|hitster\.de|hitster\./i.test(text)) {
+        const box = document.getElementById('hitster-box');
+        const link = document.getElementById('hitster-link');
+        link.href = text.startsWith('http') ? text : 'https://' + text;
+        box.classList.add('show');
+        document.getElementById('track-title').textContent = 'Hitster-Karte gescannt';
+        document.getElementById('track-artist').textContent = 'Nutze den Link oder die Schnellsuche';
+        setStatus('Hitster-Code erkannt.');
         return;
       }
 
-      if (lower.includes('spotify.com')) {
+      // Spotify link oEmbed extraction
+      if (text.includes('spotify.com')) {
         try {
           const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(text)}`);
           if (res.ok) {
@@ -2077,16 +2289,13 @@
       await loadTrackByQuery(text.replace(/https?:\/\/\S+/g, '').trim() || text);
     }
 
-    /* =========================================================================
-       ITUNES 30s-HÖRPROBE & BLIND-MODUS PLAYER
-       ========================================================================= */
     async function loadTrackByQuery(query) {
       resetPlayerUI();
       setStatus('Lade 30-Sekunden-Hörprobe…');
       try {
         const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=1`);
         const data = await res.json();
-        if (!data.results || data.results.length === 0 || !data.results[0].previewUrl) {
+        if (!data.results || !data.results.length || !data.results[0].previewUrl) {
           setStatus('Keine 30s-Hörprobe gefunden. Bitte erneut versuchen.');
           return;
         }
@@ -2111,7 +2320,6 @@
 
     function resetPlayerUI() {
       stopPlayback();
-      isRevealed = false;
       remainingTime = PREVIEW_SECONDS;
       updateTimerUI();
       document.getElementById('vinyl-cover').style.display = 'none';
@@ -2164,14 +2372,12 @@
     }
 
     function updateTimerUI() {
-      const pct = (remainingTime / PREVIEW_SECONDS) * 100;
-      document.getElementById('timer-fill').style.width = pct + '%';
+      document.getElementById('timer-fill').style.width = ((remainingTime / PREVIEW_SECONDS) * 100) + '%';
       document.getElementById('timer-text').textContent = Math.ceil(remainingTime) + 's';
     }
 
     function revealTrack() {
       if (!currentTrack) return;
-      isRevealed = true;
       stopPlayback();
       playEffect('reveal');
       const yearText = currentTrack.year ? ` (${currentTrack.year})` : '';
@@ -2183,17 +2389,293 @@
         img.style.display = 'block';
         document.getElementById('vinyl-center').style.display = 'none';
       }
-      setStatus('Aufgelöst! Punkte vergeben & weiter.');
-      updateTurnBannerAndResolveButtons();
+      setStatus('Aufgelöst! Vergebe den Punkt.');
       document.getElementById('resolve-box').classList.add('show');
     }
 
-    // Initialisierung
-    loadState();
-    resizeConfetti();
-    initSparks();
-    animateSparks();
-    try { startMusicLoop(); } catch (e) {}
+    /* =========================================================================
+       CONFETTI (GOLD / CHAMPAGNE / WHITE)
+       ========================================================================= */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti() {
+      resizeConfetti();
+      const palette = ['#fef0c7', '#f5d07a', '#d4a843', '#f59e0b', '#ffffff', '#fde68a'];
+      for (let i = 0; i < 110; i++) {
+        confettiPieces.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 140,
+          w: 7 + Math.random() * 7,
+          h: 6 + Math.random() * 8,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: 3.5 + Math.random() * 4.5,
+          rot: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 10
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.rotSpeed;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      });
+      confettiPieces = confettiPieces.filter(p => p.y < confettiCanvas.height + 30);
+      if (confettiPieces.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiAnimId = null;
+      }
+    }
+
+    /* =========================================================================
+       GOLDEN SPARKS CANVAS
+       ========================================================================= */
+    const sparksCanvas = document.getElementById('sparks-canvas');
+    const sparksCtx = sparksCanvas.getContext('2d');
+    let sparks = [];
+
+    function resizeSparks() {
+      sparksCanvas.width = window.innerWidth;
+      sparksCanvas.height = window.innerHeight;
+    }
+
+    function createSpark(initial) {
+      return {
+        x: Math.random() * sparksCanvas.width,
+        y: initial ? Math.random() * sparksCanvas.height : sparksCanvas.height + 10,
+        r: 1 + Math.random() * 2.4,
+        vy: -(0.35 + Math.random() * 0.8),
+        vx: (Math.random() - 0.5) * 0.35,
+        alpha: 0.25 + Math.random() * 0.6,
+        twinkle: Math.random() * Math.PI * 2,
+        isStar: Math.random() < 0.22
+      };
+    }
+
+    function initSparks() {
+      resizeSparks();
+      sparks = [];
+      for (let i = 0; i < 48; i++) sparks.push(createSpark(true));
+    }
+
+    function animateSparks() {
+      const startActive = document.getElementById('screen-start').classList.contains('active');
+      sparksCtx.clearRect(0, 0, sparksCanvas.width, sparksCanvas.height);
+      for (let i = 0; i < sparks.length; i++) {
+        const s = sparks[i];
+        s.y += s.vy;
+        s.x += s.vx;
+        s.twinkle += 0.04;
+        const baseA = Math.max(0.08, s.alpha * (0.65 + 0.35 * Math.sin(s.twinkle)));
+        sparksCtx.save();
+        sparksCtx.globalAlpha = startActive ? baseA : baseA * 0.62;
+        sparksCtx.fillStyle = s.isStar ? '#fef0c7' : '#f5d07a';
+        if (s.isStar) {
+          const len = s.r * 3.1;
+          sparksCtx.translate(s.x, s.y);
+          sparksCtx.beginPath();
+          sparksCtx.moveTo(0, -len);
+          sparksCtx.lineTo(s.r * 0.6, -s.r * 0.6);
+          sparksCtx.lineTo(len, 0);
+          sparksCtx.lineTo(s.r * 0.6, s.r * 0.6);
+          sparksCtx.lineTo(0, len);
+          sparksCtx.lineTo(-s.r * 0.6, s.r * 0.6);
+          sparksCtx.lineTo(-len, 0);
+          sparksCtx.lineTo(-s.r * 0.6, -s.r * 0.6);
+          sparksCtx.closePath();
+          sparksCtx.fill();
+        } else {
+          sparksCtx.beginPath();
+          sparksCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          sparksCtx.fill();
+        }
+        sparksCtx.restore();
+
+        if (s.y < -20 || s.x < -20 || s.x > sparksCanvas.width + 20) {
+          sparks[i] = createSpark(false);
+        }
+      }
+      requestAnimationFrame(animateSparks);
+    }
+
+    /* =========================================================================
+       SNOWFALL (ALL 3 SCREENS) & ROUND SPEAKER SNOW CAP
+       ========================================================================= */
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    const speakerSnowCanvas = document.getElementById('speaker-snow-canvas');
+    const capCtx = speakerSnowCanvas.getContext('2d');
+    const speakerDishEl = document.getElementById('speaker-dish');
+
+    const SNOW_BINS = 38;
+    const ARC_HALF_ANGLE = Math.PI * 0.34;
+    const snowBins = new Array(SNOW_BINS).fill(2.5);
+    let snowflakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+
+    function createFlake(initial) {
+      return {
+        x: Math.random() * snowCanvas.width,
+        y: initial ? Math.random() * snowCanvas.height : -12,
+        r: 1.2 + Math.random() * 2.3,
+        vy: 0.7 + Math.random() * 1.15,
+        swayAmp: 0.28 + Math.random() * 0.5,
+        swaySpeed: 0.01 + Math.random() * 0.02,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.35 + Math.random() * 0.5
+      };
+    }
+
+    function initSnow() {
+      resizeSnow();
+      snowflakes = [];
+      for (let i = 0; i < 65; i++) snowflakes.push(createFlake(true));
+    }
+
+    function addSnowAtRatio(ratio, amount) {
+      const idx = Math.max(0, Math.min(SNOW_BINS - 1, Math.floor(ratio * SNOW_BINS)));
+      const maxH = 18;
+      if (snowBins[idx] < maxH) snowBins[idx] += amount;
+      if (idx > 0 && snowBins[idx - 1] < maxH) snowBins[idx - 1] += amount * 0.45;
+      if (idx < SNOW_BINS - 1 && snowBins[idx + 1] < maxH) snowBins[idx + 1] += amount * 0.45;
+    }
+
+    function drawSnowCap() {
+      const w = speakerSnowCanvas.width;
+      const h = speakerSnowCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = 93;
+      const startAngle = -Math.PI / 2 - ARC_HALF_ANGLE;
+      const endAngle = -Math.PI / 2 + ARC_HALF_ANGLE;
+
+      capCtx.clearRect(0, 0, w, h);
+      capCtx.save();
+      capCtx.beginPath();
+
+      for (let i = 0; i < SNOW_BINS; i++) {
+        const t = i / (SNOW_BINS - 1);
+        const ang = startAngle + t * (endAngle - startAngle);
+        const rr = r + snowBins[i];
+        const x = cx + Math.cos(ang) * rr;
+        const y = cy + Math.sin(ang) * rr;
+        if (i === 0) capCtx.moveTo(x, y);
+        else capCtx.lineTo(x, y);
+      }
+      for (let i = SNOW_BINS - 1; i >= 0; i--) {
+        const t = i / (SNOW_BINS - 1);
+        const ang = startAngle + t * (endAngle - startAngle);
+        const x = cx + Math.cos(ang) * (r - 2);
+        const y = cy + Math.sin(ang) * (r - 2);
+        capCtx.lineTo(x, y);
+      }
+      capCtx.closePath();
+
+      const grad = capCtx.createLinearGradient(cx, cy - r - 20, cx, cy - r + 20);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.7, '#e2e8f0');
+      grad.addColorStop(1, 'rgba(203, 213, 225, 0.85)');
+      capCtx.fillStyle = grad;
+      capCtx.shadowColor = 'rgba(248, 250, 252, 0.5)';
+      capCtx.shadowBlur = 8;
+      capCtx.fill();
+      capCtx.restore();
+    }
+
+    function animateSnow() {
+      const startActive = document.getElementById('screen-start').classList.contains('active');
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      const rect = (startActive && speakerDishEl) ? speakerDishEl.getBoundingClientRect() : null;
+
+      for (let i = 0; i < snowflakes.length; i++) {
+        const f = snowflakes[i];
+        f.phase += f.swaySpeed;
+        f.y += f.vy;
+        f.x += Math.sin(f.phase) * f.swayAmp;
+
+        if (rect && rect.width > 0) {
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const r = rect.width / 2;
+          const dx = f.x - cx;
+          const maxSpan = r * Math.sin(ARC_HALF_ANGLE);
+
+          if (Math.abs(dx) <= maxSpan) {
+            const circleTopY = cy - Math.sqrt(Math.max(0, r * r - dx * dx));
+            const angle = Math.atan2(circleTopY - cy, dx);
+            const ratio = (angle - (-Math.PI / 2 - ARC_HALF_ANGLE)) / (2 * ARC_HALF_ANGLE);
+            if (ratio >= 0 && ratio <= 1) {
+              const binIdx = Math.max(0, Math.min(SNOW_BINS - 1, Math.floor(ratio * SNOW_BINS)));
+              const surfaceY = circleTopY - snowBins[binIdx] + 2;
+              if (f.y + f.r >= surfaceY && f.y <= circleTopY + 18) {
+                addSnowAtRatio(ratio, 0.72 + f.r * 0.22);
+                snowflakes[i] = createFlake(false);
+                continue;
+              }
+            }
+          }
+        }
+
+        snowCtx.save();
+        snowCtx.globalAlpha = startActive ? f.alpha : f.alpha * 0.58;
+        snowCtx.fillStyle = '#f8fafc';
+        snowCtx.shadowColor = 'rgba(226, 232, 240, 0.6)';
+        snowCtx.shadowBlur = 4;
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fill();
+        snowCtx.restore();
+
+        if (f.y > snowCanvas.height + 12 || f.x < -15 || f.x > snowCanvas.width + 15) {
+          snowflakes[i] = createFlake(false);
+        }
+      }
+
+      if (startActive) drawSnowCap();
+      requestAnimationFrame(animateSnow);
+    }
+
+    /* =========================================================================
+       INIT
+       ========================================================================= */
+    window.addEventListener('resize', () => {
+      resizeConfetti();
+      resizeSparks();
+      resizeSnow();
+    });
+
+    window.addEventListener('load', () => {
+      loadState();
+      resizeConfetti();
+      initSparks();
+      initSnow();
+      animateSparks();
+      animateSnow();
+    });
   </script>
 </body>
 </html>

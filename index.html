@@ -4,27 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>QR Beat Quiz</title>
-  <!-- Google Fonts: Outfit für den markanten GTA 6 / Vice City Display-Look -->
+  <!-- Google Font: Inter für edle, klare Lesbarkeit -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:ital,wght@0,500;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet" />
-  <!-- html5-qrcode library for rear camera QR scanning -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- html5-qrcode für die Smartphone-Rückkamera -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #0b031a;
-      --bg-2: #170630;
-      --surface: rgba(18, 6, 36, 0.72);
-      --surface-2: rgba(34, 12, 62, 0.78);
-      --text: #fff6fd;
-      --muted: #c7b4de;
-      --accent: #ff2e93;     /* Vice City Hot Pink */
-      --accent-2: #ff7a18;   /* Sunset Orange */
-      --cyan: #00f0ff;       /* Electric Cyan */
-      --gold: #ffb347;       /* Warm Sunset Gold */
-      --purple: #9d4edd;     /* Deep Neon Purple */
-      --green: #00e6a8;
-      --red: #ff2e63;
+      --bg: #07070c;
+      --bg-mid: #0d0b14;
+      --bg-warm: #120f10;
+      --surface: rgba(18, 16, 22, 0.78);
+      --surface-2: rgba(28, 24, 30, 0.82);
+      --gold-light: #f5d07a;
+      --gold: #d4a843;
+      --amber: #f59e0b;
+      --amber-deep: #d97706;
+      --bronze: #78350f;
+      --text: #faf8f2;
+      --muted: #a8a29e;
+      --green: #10b981;
+      --red: #ef4444;
       --radius: 20px;
     }
 
@@ -42,192 +43,92 @@
     }
 
     body {
-      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
       position: relative;
     }
 
-    /* ---------- ANIMIERTER VICE CITY / GTA 6 HINTERGRUND ---------- */
+    button, input {
+      font-family: inherit;
+    }
+
+    /* ---------- ANIMIERTER SILVESTER / CELEBRATION HINTERGRUND ---------- */
     .bg-animated {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
-      background: linear-gradient(
-        135deg,
-        #0b031a 0%,
-        #170630 28%,
-        #3b0a45 56%,
-        #5e1446 78%,
-        #22083a 100%
-      );
-      background-size: 320% 320%;
-      animation: bgShimmer 13s ease-in-out infinite alternate;
+      background:
+        radial-gradient(circle at 80% 15%, rgba(245, 208, 122, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 18% 82%, rgba(217, 119, 6, 0.11) 0%, transparent 48%),
+        radial-gradient(circle at 50% 50%, rgba(120, 53, 15, 0.14) 0%, transparent 60%),
+        linear-gradient(155deg, var(--bg) 0%, var(--bg-mid) 52%, var(--bg-warm) 100%);
     }
 
-    @keyframes bgShimmer {
-      0%   { background-position: 0% 20%; filter: saturate(1.1); }
-      50%  { background-position: 100% 70%; filter: saturate(1.35); }
-      100% { background-position: 30% 100%; filter: saturate(1.18); }
-    }
-
-    .aurora-orb {
+    .gold-orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(74px);
+      filter: blur(85px);
       will-change: transform, opacity;
       pointer-events: none;
       mix-blend-mode: screen;
     }
 
-    /* Hot Pink Orb */
     .orb-1 {
-      width: min(86vw, 600px);
-      height: min(86vw, 600px);
-      background: radial-gradient(circle, rgba(255, 46, 147, 0.92) 0%, rgba(255, 46, 147, 0.35) 45%, rgba(255, 46, 147, 0) 72%);
-      top: -16%;
+      width: min(82vw, 560px);
+      height: min(82vw, 560px);
+      background: radial-gradient(circle, rgba(245, 208, 122, 0.28) 0%, rgba(212, 168, 67, 0.08) 50%, transparent 72%);
+      top: -18%;
       right: -14%;
-      opacity: 0.62;
-      animation: floatOrb1 10s ease-in-out infinite alternate;
+      opacity: 0.72;
+      animation: driftOrb1 14s ease-in-out infinite alternate;
     }
 
-    /* Electric Cyan Orb */
     .orb-2 {
-      width: min(82vw, 550px);
-      height: min(82vw, 550px);
-      background: radial-gradient(circle, rgba(0, 240, 255, 0.88) 0%, rgba(0, 240, 255, 0.28) 45%, rgba(0, 240, 255, 0) 72%);
-      bottom: -16%;
+      width: min(76vw, 520px);
+      height: min(76vw, 520px);
+      background: radial-gradient(circle, rgba(217, 119, 6, 0.22) 0%, rgba(120, 53, 15, 0.08) 50%, transparent 72%);
+      bottom: -18%;
       left: -14%;
-      opacity: 0.56;
-      animation: floatOrb2 12s ease-in-out infinite alternate;
+      opacity: 0.65;
+      animation: driftOrb2 17s ease-in-out infinite alternate;
     }
 
-    /* Sunset Orange Orb */
     .orb-3 {
-      width: min(74vw, 490px);
-      height: min(74vw, 490px);
-      background: radial-gradient(circle, rgba(255, 122, 24, 0.88) 0%, rgba(255, 179, 71, 0.26) 48%, rgba(255, 122, 24, 0) 72%);
-      bottom: 8%;
-      right: 10%;
-      opacity: 0.5;
-      animation: floatOrb3 14s ease-in-out infinite alternate;
-    }
-
-    /* Deep Neon Purple Orb */
-    .orb-4 {
-      width: min(68vw, 440px);
-      height: min(68vw, 440px);
-      background: radial-gradient(circle, rgba(157, 78, 221, 0.9) 0%, rgba(157, 78, 221, 0.26) 46%, rgba(157, 78, 221, 0) 72%);
-      top: 12%;
-      left: -10%;
+      width: min(62vw, 420px);
+      height: min(62vw, 420px);
+      background: radial-gradient(circle, rgba(245, 208, 122, 0.16) 0%, rgba(245, 158, 11, 0.05) 55%, transparent 74%);
+      top: 34%;
+      left: 28%;
       opacity: 0.52;
-      animation: floatOrb4 8.5s ease-in-out infinite alternate;
+      animation: driftOrb3 19s ease-in-out infinite alternate;
     }
 
-    @keyframes floatOrb1 {
+    @keyframes driftOrb1 {
       0%   { transform: translate3d(0, 0, 0) scale(1); }
-      50%  { transform: translate3d(-24vw, 18vh, 0) scale(1.18); }
-      100% { transform: translate3d(-10vw, 34vh, 0) scale(0.92); }
+      100% { transform: translate3d(-18vw, 18vh, 0) scale(1.16); }
     }
 
-    @keyframes floatOrb2 {
+    @keyframes driftOrb2 {
       0%   { transform: translate3d(0, 0, 0) scale(1); }
-      50%  { transform: translate3d(26vw, -18vh, 0) scale(1.22); }
-      100% { transform: translate3d(12vw, -36vh, 0) scale(0.9); }
+      100% { transform: translate3d(18vw, -16vh, 0) scale(1.18); }
     }
 
-    @keyframes floatOrb3 {
-      0%   { transform: translate3d(-14vw, -8vh, 0) scale(0.92); }
-      50%  { transform: translate3d(16vw, -16vh, 0) scale(1.24); }
-      100% { transform: translate3d(-10vw, 10vh, 0) scale(0.96); }
+    @keyframes driftOrb3 {
+      0%   { transform: translate3d(-8vw, 4vh, 0) scale(0.92); }
+      100% { transform: translate3d(10vw, -10vh, 0) scale(1.12); }
     }
 
-    @keyframes floatOrb4 {
-      0%   { transform: translate3d(0, 0, 0) scale(0.95); }
-      50%  { transform: translate3d(32vw, 26vh, 0) scale(1.16); }
-      100% { transform: translate3d(52vw, 8vh, 0) scale(0.88); }
-    }
-
-    /* Pulsierende Neon-Horizont-Ringe */
-    .light-wave {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: min(92vw, 740px);
-      height: min(92vw, 740px);
-      border-radius: 50%;
-      border: 2px solid rgba(255, 46, 147, 0.28);
-      box-shadow: 0 0 60px rgba(255, 46, 147, 0.22), inset 0 0 50px rgba(255, 122, 24, 0.14);
-      transform: translate(-50%, -50%) scale(0.55);
-      opacity: 0;
-      pointer-events: none;
-      will-change: transform, opacity;
-      animation: pulseWave 8s ease-out infinite;
-    }
-
-    .light-wave.wave-2 {
-      border-color: rgba(0, 240, 255, 0.28);
-      box-shadow: 0 0 60px rgba(0, 240, 255, 0.2), inset 0 0 50px rgba(157, 78, 221, 0.16);
-      animation-delay: 4s;
-    }
-
-    @keyframes pulseWave {
-      0%   { transform: translate(-50%, -50%) scale(0.45); opacity: 0; }
-      20%  { opacity: 0.58; }
-      100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
-    }
-
-    /* Schwebende Bokeh-Partikel */
-    .bokeh-layer {
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .bokeh-particle {
-      position: absolute;
-      bottom: -30px;
-      border-radius: 50%;
-      pointer-events: none;
-      will-change: transform, opacity;
-      animation: floatUp linear infinite;
-    }
-
-    @keyframes floatUp {
-      0%   { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0; }
-      15%  { opacity: var(--p-opacity, 0.55); }
-      85%  { opacity: var(--p-opacity, 0.55); }
-      100% { transform: translate3d(var(--p-drift, 24px), -112vh, 0) scale(1.15); opacity: 0; }
-    }
-
-    /* Dezente SVG-Palmensilhouetten unten links & rechts */
-    .palm-silhouette {
+    #sparks-canvas {
       position: fixed;
-      bottom: -8px;
-      width: clamp(160px, 28vw, 310px);
-      height: auto;
-      opacity: 0.26;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: 0;
-      fill: #070112;
-      filter: drop-shadow(0 0 18px rgba(255, 46, 147, 0.35));
-    }
-
-    .palm-left {
-      left: -24px;
-    }
-
-    .palm-right {
-      right: -24px;
-      transform: scaleX(-1);
-    }
-
-    button, input {
-      font-family: inherit;
     }
 
     /* ---------- 3-SEITEN-ANSICHTEN ---------- */
@@ -249,7 +150,7 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -271,7 +172,7 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      gap: 22px;
+      gap: 24px;
     }
 
     .hero-vinyl {
@@ -279,31 +180,31 @@
       height: 174px;
       border-radius: 50%;
       background:
-        radial-gradient(circle, #0d041d 0 18%, var(--cyan) 19% 21%, #150929 22% 100%),
-        repeating-radial-gradient(circle, #2a1348 0 2px, #0f0520 2px 5px);
-      border: 4px solid rgba(0, 240, 255, 0.72);
+        radial-gradient(circle, #0d0b0e 0 18%, var(--gold-light) 19% 21%, #161318 22% 100%),
+        repeating-radial-gradient(circle, #242024 0 2px, #0e0c10 2px 5px);
+      border: 3px solid rgba(245, 208, 122, 0.72);
       box-shadow:
-        0 0 28px rgba(0, 240, 255, 0.55),
-        0 0 60px rgba(255, 46, 147, 0.45);
+        0 0 32px rgba(245, 208, 122, 0.26),
+        0 20px 52px rgba(0, 0, 0, 0.65);
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: spin 9s linear infinite;
+      animation: spin 11s linear infinite;
       margin: 0 auto;
     }
 
     .hero-vinyl::after {
-      content: "🌴";
-      font-size: 32px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--gold));
-      width: 64px;
-      height: 64px;
+      content: "✨";
+      font-size: 30px;
+      background: linear-gradient(135deg, #fff1c1 0%, var(--gold-light) 35%, var(--gold) 75%, var(--amber-deep) 100%);
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 3px solid #fff;
-      box-shadow: 0 0 18px rgba(255, 46, 147, 0.8);
+      border: 3px solid #120f10;
+      box-shadow: 0 0 18px rgba(245, 208, 122, 0.55);
     }
 
     @keyframes spin {
@@ -311,48 +212,24 @@
       to { transform: rotate(360deg); }
     }
 
-    .brand-title-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
     .brand-title {
-      font-size: clamp(2.25rem, 7vw, 3.8rem);
+      font-size: clamp(2.2rem, 7vw, 3.6rem);
       font-weight: 900;
-      font-style: italic;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
+      letter-spacing: -0.03em;
       margin: 0;
-      line-height: 1.05;
-      background: linear-gradient(135deg, #ffffff 0%, #ffb347 38%, #ff2e93 74%, #00f0ff 100%);
+      line-height: 1.06;
+      background: linear-gradient(135deg, #fff9e6 0%, var(--gold-light) 42%, var(--gold) 78%, var(--amber) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 18px rgba(255, 46, 147, 0.55));
-    }
-
-    .vice-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: #0b031a;
-      background: linear-gradient(90deg, var(--cyan), #7df9ff);
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.55);
+      filter: drop-shadow(0 0 18px rgba(245, 208, 122, 0.25));
     }
 
     .brand-sub {
-      color: #e2d4f5;
-      font-size: 1.05rem;
-      max-width: 430px;
+      color: var(--muted);
+      font-size: 1.04rem;
+      max-width: 420px;
       margin: 10px auto 0;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     /* ---------- BUTTONS ---------- */
@@ -360,71 +237,73 @@
       border: none;
       border-radius: 14px;
       padding: 13px 18px;
-      font-size: 1rem;
-      font-weight: 800;
+      font-size: 0.98rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
-      color: #fff;
+      color: var(--text);
       background: var(--surface-2);
       touch-action: manipulation;
     }
 
     .btn:active { transform: scale(0.97); }
-    .btn:hover { filter: brightness(1.1); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-      box-shadow: 0 10px 28px rgba(255, 46, 147, 0.45);
-      border: 1px solid rgba(255, 179, 71, 0.35);
-    }
-
-    .btn-cyan {
-      background: linear-gradient(135deg, #00c6ff 0%, #9d4edd 100%);
-      box-shadow: 0 10px 24px rgba(0, 240, 255, 0.32);
+      background: linear-gradient(135deg, #fff0c2 0%, var(--gold-light) 34%, var(--gold) 76%, var(--amber-deep) 100%);
+      color: #110e08;
+      font-weight: 800;
+      box-shadow: 0 10px 26px rgba(212, 168, 67, 0.32);
+      border: 1px solid rgba(255, 240, 194, 0.5);
     }
 
     .btn-green {
-      background: linear-gradient(135deg, #00d09c 0%, #00b4d8 100%);
-      box-shadow: 0 8px 20px rgba(0, 230, 168, 0.28);
+      background: var(--green);
+      color: #062118;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
     }
 
     .btn-red {
-      background: linear-gradient(135deg, #ff2e63 0%, #b5179e 100%);
-      box-shadow: 0 8px 22px rgba(255, 46, 99, 0.34);
+      background: var(--red);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
     }
 
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(0, 240, 255, 0.24);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(245, 208, 122, 0.24);
+      color: var(--text);
     }
 
     .btn-lg {
       padding: 16px 28px;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       border-radius: 16px;
       width: 100%;
       max-width: 320px;
     }
 
-    /* ---------- CARDS (SLEEK VICE CITY GLASSMORPHISM) ---------- */
+    /* ---------- FROSTED DARK GLASS CARDS ---------- */
     .card {
       width: 100%;
       max-width: 100%;
       min-width: 0;
       background: var(--surface);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 46, 147, 0.3);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(245, 208, 122, 0.24);
       border-radius: var(--radius);
       padding: 18px;
       box-shadow:
-        0 14px 38px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(0, 240, 255, 0.16);
+        0 14px 38px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(245, 208, 122, 0.12);
       overflow: hidden;
     }
 
@@ -445,7 +324,7 @@
       align-items: center;
       justify-content: space-between;
       background: var(--surface-2);
-      border: 1px solid rgba(0, 240, 255, 0.18);
+      border: 1px solid rgba(245, 208, 122, 0.16);
       padding: 12px 16px;
       border-radius: 14px;
       margin: 16px 0;
@@ -463,13 +342,12 @@
       height: 40px;
       border-radius: 10px;
       border: none;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #110e08;
       font-size: 1.3rem;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
       touch-action: manipulation;
-      box-shadow: 0 4px 14px rgba(255, 46, 147, 0.4);
     }
 
     .team-setup-list {
@@ -484,7 +362,7 @@
       align-items: center;
       gap: 10px;
       background: var(--surface-2);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       padding: 10px 12px;
       border-radius: 12px;
       width: 100%;
@@ -495,10 +373,9 @@
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.78);
+      border: 2px solid rgba(250, 248, 242, 0.8);
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
     }
 
     .team-name-input {
@@ -509,18 +386,17 @@
       border: 1px solid transparent;
       color: var(--text);
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 600;
       padding: 6px 8px;
       border-radius: 8px;
     }
 
     .team-name-input:focus {
       outline: none;
-      background: rgba(11, 3, 26, 0.55);
-      border-color: var(--cyan);
+      background: rgba(7, 7, 12, 0.55);
+      border-color: var(--gold-light);
     }
 
-    /* ---------- ZIELPUNKTE-MODUS AUSWAHL ---------- */
     .mode-section {
       margin: 18px 0 20px;
     }
@@ -529,7 +405,7 @@
       display: block;
       font-weight: 700;
       margin-bottom: 10px;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
     }
 
     .mode-grid {
@@ -540,7 +416,7 @@
 
     .mode-btn {
       background: var(--surface-2);
-      border: 2px solid rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
       padding: 12px 10px;
       color: var(--text);
@@ -557,9 +433,9 @@
     .mode-btn:active { transform: scale(0.97); }
 
     .mode-btn.active {
-      border-color: var(--cyan);
-      background: linear-gradient(135deg, rgba(255, 46, 147, 0.34), rgba(0, 240, 255, 0.22));
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.28);
+      border-color: var(--gold-light);
+      background: linear-gradient(135deg, rgba(245, 208, 122, 0.18), rgba(217, 119, 6, 0.14));
+      box-shadow: 0 0 18px rgba(245, 208, 122, 0.18);
     }
 
     .mode-btn strong { font-size: 1.05rem; }
@@ -569,11 +445,11 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: rgba(255, 46, 147, 0.22);
-      border: 1px solid rgba(0, 240, 255, 0.45);
-      color: #e0fbff;
-      font-size: 0.78rem;
-      font-weight: 800;
+      background: rgba(245, 208, 122, 0.14);
+      border: 1px solid rgba(245, 208, 122, 0.38);
+      color: var(--gold-light);
+      font-size: 0.76rem;
+      font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
@@ -601,9 +477,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: 900;
-      font-style: italic;
-      font-size: 1.15rem;
+      font-weight: 800;
+      font-size: 1.08rem;
       min-width: 0;
     }
 
@@ -620,36 +495,15 @@
       align-items: center;
       gap: 6px;
       background: var(--surface);
-      border: 1px solid rgba(0, 240, 255, 0.28);
+      border: 1px solid rgba(245, 208, 122, 0.24);
       border-radius: 999px;
       padding: 4px 10px;
-      max-width: 100%;
     }
 
     .music-pill input[type="range"] {
       width: 66px;
-      accent-color: var(--cyan);
+      accent-color: var(--gold-light);
       cursor: pointer;
-    }
-
-    .mp3-btn {
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      padding: 4px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      background: rgba(0, 240, 255, 0.14);
-      color: var(--cyan);
-      cursor: pointer;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
-
-    .mp3-btn.loaded {
-      background: rgba(0, 230, 168, 0.22);
-      border-color: var(--green);
-      color: var(--green);
     }
 
     /* ---------- AKTIVES TEAM BANNER ---------- */
@@ -664,10 +518,10 @@
       margin-bottom: 14px;
       border-radius: 16px;
       background: var(--surface);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 2px solid var(--accent);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.36), 0 0 18px rgba(255, 46, 147, 0.24);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2px solid var(--gold-light);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
       flex-wrap: wrap;
     }
 
@@ -686,7 +540,7 @@
       height: 12px;
       border-radius: 50%;
       flex-shrink: 0;
-      box-shadow: 0 0 12px currentColor;
+      box-shadow: 0 0 10px currentColor;
     }
 
     .game-grid {
@@ -720,35 +574,37 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background: radial-gradient(circle, #0d041d 0 19%, var(--accent) 20% 23%, #17082e 24% 100%);
-      border: 4px solid rgba(0, 240, 255, 0.7);
+      background:
+        radial-gradient(circle, #0d0b0e 0 19%, var(--gold-light) 20% 22%, #18141a 23% 100%),
+        repeating-radial-gradient(circle, #221d23 0 2px, #0d0b10 2px 5px);
+      border: 3px solid rgba(245, 208, 122, 0.68);
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow:
-        0 0 24px rgba(0, 240, 255, 0.42),
-        0 0 46px rgba(255, 46, 147, 0.35);
+        0 0 26px rgba(245, 208, 122, 0.2),
+        0 14px 36px rgba(0, 0, 0, 0.6);
       position: relative;
       overflow: hidden;
     }
 
     .vinyl.playing {
-      animation: spin 4s linear infinite;
+      animation: spin 4.2s linear infinite;
     }
 
     .vinyl-center {
-      width: 62px;
-      height: 62px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--gold));
+      background: linear-gradient(135deg, #fff0c2 0%, var(--gold-light) 40%, var(--gold) 85%);
+      color: #110e08;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 900;
-      border: 3px solid #fff;
+      border: 3px solid #120f10;
       z-index: 2;
-      box-shadow: 0 0 14px rgba(255, 46, 147, 0.65);
     }
 
     .vinyl-cover {
@@ -764,8 +620,8 @@
     .timer-bar {
       height: 10px;
       width: 100%;
-      background: rgba(11, 3, 26, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 7, 12, 0.85);
+      border: 1px solid rgba(245, 208, 122, 0.16);
       border-radius: 999px;
       overflow: hidden;
       margin: 12px 0 6px;
@@ -774,17 +630,16 @@
     .timer-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, var(--cyan), var(--gold), var(--accent));
+      background: linear-gradient(90deg, var(--gold-light), var(--amber), var(--amber-deep));
       transition: width 0.2s linear;
     }
 
     .timer-text {
       font-size: 1.4rem;
-      font-weight: 900;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
       margin-bottom: 8px;
-      color: var(--cyan);
-      text-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+      color: var(--gold-light);
     }
 
     .status-msg {
@@ -796,7 +651,7 @@
 
     .track-info {
       background: var(--surface-2);
-      border: 1px solid rgba(255, 46, 147, 0.22);
+      border: 1px solid rgba(245, 208, 122, 0.16);
       border-radius: 14px;
       padding: 14px;
       margin: 12px 0;
@@ -827,12 +682,12 @@
       flex: 1 1 130px;
     }
 
-    /* ---------- AUFLÖSUNG & RUNDEN-AUSWERTUNG ---------- */
+    /* ---------- AUFLÖSUNG ---------- */
     .resolve-box {
       display: none;
       margin-top: 16px;
       padding-top: 16px;
-      border-top: 1px solid rgba(0, 240, 255, 0.2);
+      border-top: 1px solid rgba(245, 208, 122, 0.18);
     }
 
     .resolve-box.show {
@@ -844,7 +699,7 @@
     .steal-section {
       margin-top: 6px;
       padding-top: 10px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.16);
+      border-top: 1px dashed rgba(245, 208, 122, 0.2);
     }
 
     .steal-label {
@@ -890,14 +745,14 @@
       gap: 8px;
       background: var(--surface-2);
       border: 2px solid transparent;
-      border-left: 5px solid var(--accent);
+      border-left: 5px solid var(--gold);
       border-radius: 12px;
       padding: 10px 12px;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .team-card.leader {
-      box-shadow: 0 0 0 1px rgba(255, 179, 71, 0.6);
+      box-shadow: 0 0 0 1px rgba(245, 208, 122, 0.48);
     }
 
     .turn-badge {
@@ -905,9 +760,9 @@
       font-weight: 900;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 3px 6px;
+      padding: 3px 7px;
       border-radius: 6px;
-      color: #0b031a;
+      color: #110e08;
       flex-shrink: 0;
     }
 
@@ -940,8 +795,8 @@
       height: 34px;
       border-radius: 9px;
       border: none;
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
       font-size: 1.1rem;
       font-weight: 800;
       cursor: pointer;
@@ -950,7 +805,8 @@
     }
 
     .score-btn.plus {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #110e08;
     }
 
     /* ---------- FESTER SCAN-BUTTON UNTEN ---------- */
@@ -961,10 +817,10 @@
       bottom: 0;
       width: 100%;
       padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-      background: rgba(11, 3, 26, 0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid rgba(255, 46, 147, 0.35);
+      background: rgba(7, 7, 12, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(245, 208, 122, 0.22);
       display: flex;
       justify-content: center;
       z-index: 50;
@@ -974,14 +830,14 @@
       width: 100%;
       max-width: 480px;
       padding: 15px 24px;
-      font-size: 1.06rem;
+      font-size: 1.05rem;
     }
 
     /* ---------- VOLLBILD KAMERA-OVERLAY ---------- */
     .scanner-modal {
       position: fixed;
       inset: 0;
-      background: rgba(8, 2, 18, 0.96);
+      background: rgba(7, 7, 12, 0.96);
       z-index: 100;
       display: none;
       flex-direction: column;
@@ -1009,8 +865,8 @@
       border-radius: 18px;
       overflow: hidden;
       background: #000;
-      border: 2px solid var(--cyan);
-      box-shadow: 0 0 28px rgba(0, 240, 255, 0.32);
+      border: 2px solid var(--gold-light);
+      box-shadow: 0 0 28px rgba(245, 208, 122, 0.22);
     }
 
     .manual-row {
@@ -1024,8 +880,8 @@
       min-width: 0;
       padding: 12px;
       border-radius: 10px;
-      border: 1px solid rgba(0, 240, 255, 0.3);
-      background: rgba(18, 6, 36, 0.92);
+      border: 1px solid rgba(245, 208, 122, 0.28);
+      background: rgba(18, 16, 22, 0.92);
       color: var(--text);
       font-size: 0.95rem;
     }
@@ -1045,15 +901,15 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.8);
-      background: rgba(18, 6, 36, 0.96);
-      border: 2px solid var(--cyan);
+      background: rgba(18, 16, 22, 0.96);
+      border: 2px solid var(--gold-light);
       border-radius: 22px;
       padding: 18px 26px;
-      font-size: 1.35rem;
-      font-weight: 900;
+      font-size: 1.32rem;
+      font-weight: 800;
       text-align: center;
-      color: #fff;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 24px rgba(0, 240, 255, 0.35);
+      color: var(--text);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 26px rgba(245, 208, 122, 0.25);
       z-index: 210;
       pointer-events: none;
       opacity: 0;
@@ -1068,7 +924,7 @@
 
     #feedback-toast.fail {
       border-color: var(--red);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 46, 99, 0.45);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 24px rgba(239, 68, 68, 0.35);
     }
 
     /* ---------- HITSTER HINWEIS-BOX ---------- */
@@ -1077,8 +933,8 @@
       margin-top: 12px;
       padding: 14px;
       border-radius: 14px;
-      background: rgba(255, 179, 71, 0.14);
-      border: 1px solid rgba(255, 179, 71, 0.5);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 208, 122, 0.42);
       text-align: left;
       gap: 10px;
       flex-direction: column;
@@ -1092,14 +948,14 @@
       margin: 0;
       font-size: 0.88rem;
       line-height: 1.45;
-      color: #ffedd5;
+      color: #fef3c7;
     }
 
     /* ---------- GEWINNER-OVERLAY ---------- */
     .winner-modal {
       position: fixed;
       inset: 0;
-      background: rgba(8, 2, 18, 0.92);
+      background: rgba(7, 7, 12, 0.9);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       z-index: 250;
@@ -1118,11 +974,11 @@
       width: 100%;
       max-width: 440px;
       background: var(--surface);
-      border: 2px solid var(--gold);
+      border: 2px solid var(--gold-light);
       border-radius: 24px;
       padding: 28px 22px;
       text-align: center;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7), 0 0 40px rgba(255, 46, 147, 0.35);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 42px rgba(245, 208, 122, 0.26);
     }
 
     .winner-trophy {
@@ -1141,14 +997,13 @@
     .winner-name {
       font-size: clamp(1.7rem, 6vw, 2.3rem);
       font-weight: 900;
-      font-style: italic;
       margin: 4px 0 8px;
       word-break: break-word;
     }
 
     .winner-sub {
       color: var(--muted);
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       margin: 0 0 22px;
     }
 
@@ -1161,34 +1016,24 @@
 </head>
 <body>
 
-  <!-- ANIMIERTER VICE CITY / GTA 6 HINTERGRUND -->
+  <!-- ANIMIERTER SILVESTER / CELEBRATION HINTERGRUND -->
   <div class="bg-animated" aria-hidden="true">
-    <div class="aurora-orb orb-1"></div>
-    <div class="aurora-orb orb-2"></div>
-    <div class="aurora-orb orb-3"></div>
-    <div class="aurora-orb orb-4"></div>
-    <div class="light-wave wave-1"></div>
-    <div class="light-wave wave-2"></div>
-    <div id="bokeh-layer" class="bokeh-layer"></div>
+    <div class="gold-orb orb-1"></div>
+    <div class="gold-orb orb-2"></div>
+    <div class="gold-orb orb-3"></div>
   </div>
+  <canvas id="sparks-canvas" aria-hidden="true"></canvas>
 
-  <!-- SVG-Palmensilhouetten unten links & rechts -->
-  <svg class="palm-silhouette palm-left" viewBox="0 0 260 320" aria-hidden="true">
-    <path d="M98,320 C104,250 112,190 128,128 C126,122 122,120 118,124 C98,142 74,162 46,184 C62,150 86,126 116,110 C82,102 48,108 16,124 C38,94 74,80 114,88 C92,62 66,44 36,34 C72,32 104,48 126,76 C128,44 140,18 160,0 C158,34 150,62 140,86 C168,62 200,48 238,46 C206,68 176,84 148,98 C184,96 220,108 252,130 C214,126 180,122 148,118 C174,138 196,162 214,192 C182,168 158,146 138,128 C124,192 118,254 118,320 Z"/>
-  </svg>
-  <svg class="palm-silhouette palm-right" viewBox="0 0 260 320" aria-hidden="true">
-    <path d="M98,320 C104,250 112,190 128,128 C126,122 122,120 118,124 C98,142 74,162 46,184 C62,150 86,126 116,110 C82,102 48,108 16,124 C38,94 74,80 114,88 C92,62 66,44 36,34 C72,32 104,48 126,76 C128,44 140,18 160,0 C158,34 150,62 140,86 C168,62 200,48 238,46 C206,68 176,84 148,98 C184,96 220,108 252,130 C214,126 180,122 148,118 C174,138 196,162 214,192 C182,168 158,146 138,128 C124,192 118,254 118,320 Z"/>
-  </svg>
-
+  <!-- KONFETTI & TOAST -->
   <canvas id="confetti-canvas"></canvas>
   <div id="feedback-toast"></div>
 
   <!-- SEITE 1: STARTBILDSCHIRM -->
   <section id="screen-start" class="screen active">
     <div class="hero-vinyl"></div>
-    <div class="brand-title-wrap">
+    <div>
       <h1 class="brand-title">QR Beat Quiz</h1>
-      <p class="brand-sub">Scanne deine Song-Karten, höre 30 Sekunden im Blind-Modus und hol dir die Krone!</p>
+      <p class="brand-sub">Scanne deine Song-Karten, höre 30 Sekunden im Blind-Modus und feier die Punkte ab!</p>
     </div>
     <div style="display:flex; flex-direction:column; gap:12px; align-items:center; width:100%;">
       <button type="button" class="btn btn-primary btn-lg" onclick="goToScreen('setup')">Spiel starten</button>
@@ -1199,7 +1044,7 @@
   <!-- SEITE 2: TEAM-SETUP -->
   <section id="screen-setup" class="screen">
     <div class="setup-box card">
-      <h2 style="margin:0 0 6px; font-style:italic;">Teams &amp; Spieler</h2>
+      <h2 style="margin:0 0 6px;">Teams &amp; Spieler</h2>
       <p style="margin:0; color:var(--muted); font-size:0.95rem;">Lege fest, wie viele Teams mitspielen. Tippe auf den Namen zum Ändern oder auf den Punkt für die Farbe.</p>
 
       <div class="setup-counter">
@@ -1218,11 +1063,11 @@
         <div class="mode-grid">
           <button type="button" id="mode-btn-10" class="mode-btn active" onclick="setTargetScore(10)">
             <strong>10 Punkte</strong>
-            <span>Kurz &amp; knackig</span>
+            <span>Kurz &amp; festlich</span>
           </button>
           <button type="button" id="mode-btn-20" class="mode-btn" onclick="setTargetScore(20)">
             <strong>20 Punkte</strong>
-            <span>Vice Marathon</span>
+            <span>Lange Partynacht</span>
           </button>
         </div>
       </div>
@@ -1239,16 +1084,14 @@
     <div class="container">
       <header class="topbar">
         <div class="topbar-left">
-          <span>🌴</span>
+          <span>✨</span>
           <span>QR Beat Quiz</span>
-          <span id="topbar-target-badge" class="target-badge">🎯 Ziel: 10 Pkt.</span>
+          <span id="topbar-target-badge" class="target-badge">Ziel: 10 Pkt.</span>
         </div>
         <div class="topbar-right">
           <div class="music-pill">
-            <button type="button" id="btn-music" class="btn btn-ghost" style="padding:4px 8px; border:none;" onclick="toggleMusic()" title="Titelsong an/aus">🎵</button>
-            <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.28" oninput="setMusicVolume(this.value)" />
-            <button type="button" id="btn-mp3" class="mp3-btn" onclick="document.getElementById('custom-mp3-input').click()" title="Eigene MP3 als Titelsong laden">MP3</button>
-            <input id="custom-mp3-input" type="file" accept="audio/*" style="display:none;" onchange="loadCustomTheme(this)" />
+            <button type="button" id="btn-music" class="btn btn-ghost" style="padding:4px 8px; border:none;" onclick="toggleMusic()" title="Hintergrundmusik an/aus">🎵</button>
+            <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.24" oninput="setMusicVolume(this.value)" />
           </div>
           <button type="button" class="btn btn-ghost" style="padding:8px 12px; font-size:0.9rem;" onclick="goToScreen('setup')">Setup</button>
         </div>
@@ -1264,7 +1107,7 @@
       </div>
 
       <div class="game-grid">
-        <!-- Linke Spalte: Blind-Modus Vinyl-Player -->
+        <!-- Linke Spalte: Vinyl-Player -->
         <div class="card player-card">
           <div class="vinyl-wrap">
             <div id="vinyl" class="vinyl">
@@ -1286,7 +1129,7 @@
 
           <div class="action-row">
             <button type="button" id="btn-play-pause" class="btn btn-primary" onclick="togglePlayPause()" disabled>▶ Abspielen</button>
-            <button type="button" id="btn-reveal" class="btn btn-cyan" onclick="revealTrack()" disabled>👁 Auflösen</button>
+            <button type="button" id="btn-reveal" class="btn btn-ghost" onclick="revealTrack()" disabled>👁 Auflösen</button>
           </div>
 
           <!-- Hinweis-Box für Original Hitster QR-Codes -->
@@ -1301,7 +1144,7 @@
 
           <!-- Erscheint nach dem Auflösen -->
           <div id="resolve-box" class="resolve-box">
-            <button type="button" id="btn-active-correct" class="btn btn-green" style="width:100%; font-size:1.05rem; padding:15px;" onclick="handleActiveTeamCorrect()">✓ Richtig (+1 für Team 1)</button>
+            <button type="button" id="btn-active-correct" class="btn btn-green" style="width:100%; font-size:1.02rem; padding:15px;" onclick="handleActiveTeamCorrect()">✓ Richtig (+1 für Team 1)</button>
             <button type="button" class="btn btn-red" style="width:100%; padding:14px;" onclick="handleWrongAndNext()">✗ Falsch / Weiter → Nächstes Team</button>
             <div id="steal-section" class="steal-section">
               <div class="steal-label">Oder geklaut von einem anderen Team:</div>
@@ -1335,7 +1178,7 @@
   <div id="winner-modal" class="winner-modal">
     <div class="winner-card">
       <div class="winner-trophy">🏆</div>
-      <div style="font-size:0.9rem; text-transform:uppercase; letter-spacing:0.14em; color:var(--cyan); font-weight:800;">Vice City Champion!</div>
+      <div style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold-light); font-weight:800;">Gewinner des Abends!</div>
       <div id="winner-team-name" class="winner-name">Team 1</div>
       <p id="winner-team-sub" class="winner-sub">hat mit 10 Punkten gewonnen!</p>
       <div class="winner-actions">
@@ -1350,7 +1193,7 @@
   <div id="scanner-modal" class="scanner-modal">
     <div class="scanner-modal-inner">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <h3 style="margin:0; font-style:italic;">QR-Code scannen</h3>
+        <h3 style="margin:0;">QR-Code scannen</h3>
         <button type="button" class="btn btn-ghost" style="padding:8px 14px;" onclick="closeScanner()">✕ Schließen</button>
       </div>
       <div id="qr-reader"></div>
@@ -1363,14 +1206,13 @@
   </div>
 
   <audio id="audio-player" playsinline></audio>
-  <audio id="custom-theme-audio" loop playsinline></audio>
 
   <script>
     /* =========================================================================
-       KONFIGURATION & ZUSTAND (VICE CITY NEON PALETTE)
+       KONFIGURATION & ZUSTAND (SILVESTER / CELEBRATION)
        ========================================================================= */
-    const COLORS = ['#ff2e93', '#00f0ff', '#ff7a18', '#9d4edd', '#ffb347', '#00e6a8', '#ff2e63', '#38bdf8'];
-    const STORAGE_KEY = 'qr_beat_quiz_state_v1';
+    const COLORS = ['#f5d07a', '#10b981', '#f59e0b', '#e879f9', '#38bdf8', '#ef4444', '#fb923c', '#a78bfa'];
+    const STORAGE_KEY = 'qr_beat_quiz_celebration_v1';
     const PREVIEW_SECONDS = 30;
 
     let state = {
@@ -1393,17 +1235,14 @@
     const audio = document.getElementById('audio-player');
 
     /* =========================================================================
-       WEB AUDIO: HINTERGRUNDMELODIE, AUTO-DUCKING & SOUNDEFFEKTE
+       WEB AUDIO: WARME CELEBRATION-HINTERGRUNDMUSIK, DUCKING & SOUNDS
        ========================================================================= */
     let audioCtx = null;
     let musicOn = true;
     let musicTimer = null;
     let musicGain = null;
-    let targetVol = 0.28;
-    let themeStep = 0;
-    let customThemeLoaded = false;
-    let customThemeUrl = null;
-    const customThemeAudio = document.getElementById('custom-theme-audio');
+    let targetVol = 0.24;
+    let ambientStep = 0;
 
     function initAudioCtx() {
       try {
@@ -1412,7 +1251,7 @@
           if (!AC) return;
           audioCtx = new AC();
           musicGain = audioCtx.createGain();
-          musicGain.gain.value = targetVol * 0.24;
+          musicGain.gain.value = targetVol * 0.2;
           musicGain.connect(audioCtx.destination);
         }
         if (audioCtx.state === 'suspended') {
@@ -1421,175 +1260,68 @@
       } catch (e) {}
     }
 
-    function loadCustomTheme(input) {
-      const file = input && input.files && input.files[0];
-      if (!file) return;
-      try {
-        if (customThemeUrl) URL.revokeObjectURL(customThemeUrl);
-        customThemeUrl = URL.createObjectURL(file);
-        customThemeAudio.src = customThemeUrl;
-        customThemeAudio.volume = Math.min(1, Math.max(0, targetVol));
-        customThemeLoaded = true;
-        const btn = document.getElementById('btn-mp3');
-        if (btn) {
-          btn.classList.add('loaded');
-          btn.textContent = 'MP3 ✓';
-        }
-        stopMusicLoop();
-        if (musicOn) {
-          customThemeAudio.play().catch(() => {});
-        }
-        showToast(`🎵 Eigener Titelsong geladen`, false, 1200);
-      } catch (e) {}
-    }
-
-    // Treibender 80s Vice City Synth-Rock Titelsong (Achtel-Bass, Chords, Snare/Hat, Top-Melodie)
     function startMusicLoop() {
       if (!musicOn) return;
-      const btn = document.getElementById('btn-music');
-      if (btn) btn.textContent = '🎵';
-
-      if (customThemeLoaded) {
-        stopMusicLoop();
-        customThemeAudio.volume = Math.min(1, Math.max(0, targetVol));
-        customThemeAudio.play().catch(() => {});
-        return;
-      }
-
       initAudioCtx();
       if (musicTimer) return;
 
-      const bpm = 114;
-      const stepDur = (60 / bpm) / 2; // Achtelnote (~263ms)
-      const prog = [
-        { bass: 87.31,  pad: [174.61, 220.00, 261.63, 329.63] }, // Fmaj7
-        { bass: 110.00, pad: [220.00, 261.63, 329.63, 392.00] }, // Am7
-        { bass: 73.42,  pad: [146.83, 174.61, 220.00, 261.63] }, // Dm7
-        { bass: 98.00,  pad: [196.00, 246.94, 293.66, 392.00] }  // G6
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88], // Cmaj7
+        [220.00, 261.63, 329.63, 392.00], // Am7
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [196.00, 246.94, 293.66, 392.00]  // G6
       ];
-      // Eingängige 32-Step-Melodie (4 Takte à 8 Achtel)
-      const melody = [
-        523.25, 0, 659.25, 0, 698.46, 659.25, 587.33, 0,
-        523.25, 0, 440.00, 0, 523.25, 0, 587.33, 659.25,
-        587.33, 0, 523.25, 0, 440.00, 0, 392.00, 440.00,
-        523.25, 587.33, 659.25, 0, 587.33, 0, 523.25, 0
-      ];
+      const sparkles = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 783.99, 987.77];
 
-      const playStep = () => {
-        if (!musicOn || customThemeLoaded || !audioCtx || audioCtx.state !== 'running') return;
+      const playBeat = () => {
+        if (!musicOn || !audioCtx || audioCtx.state !== 'running') return;
         try {
-          const s = themeStep % 32;
-          const bar = Math.floor(s / 8);
-          const posInBar = s % 8;
-          const chord = prog[bar];
           const now = audioCtx.currentTime;
-          themeStep++;
+          const step = ambientStep % 8;
+          const chord = chords[Math.floor(ambientStep / 2) % chords.length];
+          ambientStep++;
 
-          // 1) Treibender Achtel-Analog-Bass
-          const bOsc = audioCtx.createOscillator();
-          const bFilter = audioCtx.createBiquadFilter();
-          const bGain = audioCtx.createGain();
-          bOsc.type = 'sawtooth';
-          bOsc.frequency.setValueAtTime(posInBar % 2 === 0 ? chord.bass : chord.bass * 1.002, now);
-          bFilter.type = 'lowpass';
-          bFilter.frequency.setValueAtTime(620, now);
-          bFilter.frequency.exponentialRampToValueAtTime(220, now + stepDur * 0.85);
-          bGain.gain.setValueAtTime(0.0001, now);
-          bGain.gain.linearRampToValueAtTime(posInBar % 2 === 0 ? 0.24 : 0.16, now + 0.015);
-          bGain.gain.exponentialRampToValueAtTime(0.0001, now + stepDur * 0.9);
-          bOsc.connect(bFilter);
-          bFilter.connect(bGain);
-          bGain.connect(musicGain);
-          bOsc.start(now);
-          bOsc.stop(now + stepDur * 0.95);
-
-          // 2) Warme detuned Synth-Chords zu jedem Taktbeginn
-          if (posInBar === 0) {
+          // Warmes Champagner-Pad zu jedem Akkordwechsel
+          if (step % 2 === 0) {
             const pFilter = audioCtx.createBiquadFilter();
             pFilter.type = 'lowpass';
-            pFilter.frequency.setValueAtTime(980, now);
-            pFilter.frequency.linearRampToValueAtTime(520, now + stepDur * 7.8);
+            pFilter.frequency.setValueAtTime(760, now);
+            pFilter.frequency.linearRampToValueAtTime(420, now + 2.4);
             pFilter.connect(musicGain);
-            chord.pad.forEach(freq => {
-              [-6, 6].forEach(det => {
-                const o = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                o.type = 'triangle';
-                o.frequency.value = freq;
-                o.detune.value = det;
-                g.gain.setValueAtTime(0.0001, now);
-                g.gain.linearRampToValueAtTime(0.055, now + 0.08);
-                g.gain.exponentialRampToValueAtTime(0.0001, now + stepDur * 7.8);
-                o.connect(g);
-                g.connect(pFilter);
-                o.start(now);
-                o.stop(now + stepDur * 8);
-              });
+
+            chord.forEach(freq => {
+              const osc = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.value = freq * 0.5;
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(0.065, now + 0.35);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + 2.45);
+              osc.connect(g);
+              g.connect(pFilter);
+              osc.start(now);
+              osc.stop(now + 2.5);
             });
           }
 
-          // 3) Softe rhythmische Hi-Hat / Snare-Textur
-          if (posInBar === 2 || posInBar === 6) {
-            const len = Math.floor(audioCtx.sampleRate * 0.09);
-            const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-            const ch = buf.getChannelData(0);
-            for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
-            const src = audioCtx.createBufferSource();
-            src.buffer = buf;
-            const flt = audioCtx.createBiquadFilter();
-            flt.type = 'bandpass';
-            flt.frequency.value = 1900;
-            flt.Q.value = 0.8;
-            const sg = audioCtx.createGain();
-            sg.gain.setValueAtTime(0.09, now);
-            sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-            src.connect(flt);
-            flt.connect(sg);
-            sg.connect(musicGain);
-            src.start(now);
-          } else {
-            const len = Math.floor(audioCtx.sampleRate * 0.03);
-            const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-            const ch = buf.getChannelData(0);
-            for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
-            const src = audioCtx.createBufferSource();
-            src.buffer = buf;
-            const flt = audioCtx.createBiquadFilter();
-            flt.type = 'highpass';
-            flt.frequency.value = 6500;
-            const hg = audioCtx.createGain();
-            hg.gain.setValueAtTime(0.035, now);
-            hg.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
-            src.connect(flt);
-            flt.connect(hg);
-            hg.connect(musicGain);
-            src.start(now);
-          }
-
-          // 4) Eingängige Top-Melodie
-          const note = melody[s];
-          if (note > 0) {
-            const mOsc = audioCtx.createOscillator();
-            const mFilter = audioCtx.createBiquadFilter();
-            const mGain = audioCtx.createGain();
-            mOsc.type = 'triangle';
-            mOsc.frequency.setValueAtTime(note, now);
-            mFilter.type = 'lowpass';
-            mFilter.frequency.value = 2100;
-            mGain.gain.setValueAtTime(0.0001, now);
-            mGain.gain.linearRampToValueAtTime(0.11, now + 0.02);
-            mGain.gain.exponentialRampToValueAtTime(0.0001, now + stepDur * 1.65);
-            mOsc.connect(mFilter);
-            mFilter.connect(mGain);
-            mGain.connect(musicGain);
-            mOsc.start(now);
-            mOsc.stop(now + stepDur * 1.7);
-          }
+          // Feiner, warmer Glanz-Ton (wie Sektperlen / Wunderkerzen)
+          const spFreq = sparkles[step];
+          const sOsc = audioCtx.createOscillator();
+          const sGain = audioCtx.createGain();
+          sOsc.type = 'sine';
+          sOsc.frequency.value = spFreq;
+          sGain.gain.setValueAtTime(0.0001, now);
+          sGain.gain.linearRampToValueAtTime(0.04, now + 0.04);
+          sGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+          sOsc.connect(sGain);
+          sGain.connect(musicGain);
+          sOsc.start(now);
+          sOsc.stop(now + 1.1);
         } catch (e) {}
       };
 
-      playStep();
-      musicTimer = setInterval(playStep, stepDur * 1000);
+      playBeat();
+      musicTimer = setInterval(playBeat, 1150);
     }
 
     function stopMusicLoop() {
@@ -1603,50 +1335,37 @@
       musicOn = !musicOn;
       document.getElementById('btn-music').textContent = musicOn ? '🎵' : '🔇';
       if (musicOn) {
-        if (customThemeLoaded) {
-          customThemeAudio.volume = Math.min(1, Math.max(0, targetVol));
-          customThemeAudio.play().catch(() => {});
-        } else {
-          initAudioCtx();
-          startMusicLoop();
-        }
+        initAudioCtx();
+        startMusicLoop();
       } else {
         stopMusicLoop();
-        customThemeAudio.pause();
       }
     }
 
     function setMusicVolume(v) {
       targetVol = parseFloat(v);
-      if (customThemeLoaded) {
-        customThemeAudio.volume = Math.min(1, Math.max(0, targetVol));
-      }
       if (musicGain && audioCtx) {
         try {
-          musicGain.gain.setTargetAtTime(targetVol * 0.24, audioCtx.currentTime, 0.12);
+          musicGain.gain.setTargetAtTime(targetVol * 0.2, audioCtx.currentTime, 0.12);
         } catch (e) {}
       }
     }
 
     function duckMusic(active) {
-      if (customThemeLoaded) {
-        customThemeAudio.volume = active ? 0.02 : Math.min(1, Math.max(0, targetVol));
-      }
       if (!musicGain || !audioCtx) return;
       try {
-        const g = active ? 0.002 : targetVol * 0.24;
+        const g = active ? 0.002 : targetVol * 0.2;
         musicGain.gain.setTargetAtTime(g, audioCtx.currentTime, 0.18);
       } catch (e) {}
     }
 
-    // Moderner, taktiler Konsolen-UI-Klickton (GTA 6 / PS5 Vibe)
+    // Moderner, taktiler Konsolen-Klickton (180Hz -> 120Hz + feiner Filter-Tick)
     function playClickSound() {
       try {
         initAudioCtx();
         if (!audioCtx || audioCtx.state !== 'running') return;
         const now = audioCtx.currentTime;
 
-        // Sanfter Tiefton-Impulse (180Hz -> 120Hz über 35ms)
         const osc = audioCtx.createOscillator();
         const oscGain = audioCtx.createGain();
         osc.type = 'sine';
@@ -1660,25 +1379,22 @@
         osc.start(now);
         osc.stop(now + 0.045);
 
-        // Hauchfeiner, band-pass-gefilterter Klick-Tick (15ms)
-        const bufferSize = Math.floor(audioCtx.sampleRate * 0.015);
-        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const output = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          output[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
-        }
+        const bufLen = Math.floor(audioCtx.sampleRate * 0.015);
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
         const noise = audioCtx.createBufferSource();
-        noise.buffer = noiseBuffer;
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 1800;
-        filter.Q.value = 2.0;
-        const noiseGain = audioCtx.createGain();
-        noiseGain.gain.setValueAtTime(0.03, now);
-        noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
-        noise.connect(filter);
-        filter.connect(noiseGain);
-        noiseGain.connect(audioCtx.destination);
+        noise.buffer = buf;
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.frequency.value = 1800;
+        flt.Q.value = 2.0;
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(0.028, now);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
+        noise.connect(flt);
+        flt.connect(nGain);
+        nGain.connect(audioCtx.destination);
         noise.start(now);
       } catch (e) {}
     }
@@ -1695,15 +1411,15 @@
             const osc = audioCtx.createOscillator();
             const g = audioCtx.createGain();
             osc.type = i === 3 ? 'triangle' : 'sine';
-            const start = now + i * 0.07;
+            const start = now + i * 0.065;
             osc.frequency.setValueAtTime(freq, start);
             g.gain.setValueAtTime(0.001, start);
             g.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
-            g.gain.exponentialRampToValueAtTime(0.001, start + 0.65);
+            g.gain.exponentialRampToValueAtTime(0.001, start + 0.7);
             osc.connect(g);
             g.connect(audioCtx.destination);
             osc.start(start);
-            osc.stop(start + 0.68);
+            osc.stop(start + 0.74);
           });
         } else if (type === 'fail') {
           const notes = [
@@ -1718,9 +1434,9 @@
             osc.frequency.setValueAtTime(n.f, now + n.start);
             if (n.start > 0) osc.frequency.linearRampToValueAtTime(195, now + n.start + n.dur);
             filter.type = 'lowpass';
-            filter.frequency.value = 850;
+            filter.frequency.value = 820;
             g.gain.setValueAtTime(0.001, now + n.start);
-            g.gain.linearRampToValueAtTime(0.13, now + n.start + 0.03);
+            g.gain.linearRampToValueAtTime(0.12, now + n.start + 0.03);
             g.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
             osc.connect(filter);
             filter.connect(g);
@@ -1731,25 +1447,27 @@
         } else if (type === 'reveal') {
           const osc = audioCtx.createOscillator();
           const g = audioCtx.createGain();
+          osc.type = 'sine';
           osc.connect(g);
           g.connect(audioCtx.destination);
-          g.gain.setValueAtTime(0.08, now);
-          osc.frequency.setValueAtTime(440, now);
-          osc.frequency.setValueAtTime(554.37, now + 0.08);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          g.gain.setValueAtTime(0.075, now);
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
           osc.start(now);
-          osc.stop(now + 0.3);
+          osc.stop(now + 0.38);
         } else {
           const osc = audioCtx.createOscillator();
           const g = audioCtx.createGain();
+          osc.type = 'sine';
           osc.connect(g);
           g.connect(audioCtx.destination);
-          g.gain.setValueAtTime(0.08, now);
-          osc.frequency.setValueAtTime(300, now);
-          osc.frequency.setValueAtTime(220, now + 0.15);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          g.gain.setValueAtTime(0.075, now);
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.setValueAtTime(220, now + 0.16);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
           osc.start(now);
-          osc.stop(now + 0.42);
+          osc.stop(now + 0.44);
         }
       } catch (e) {}
     }
@@ -1774,9 +1492,7 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.teams) && parsed.teams.length > 0) {
             state = parsed;
-            if (state.targetScore !== 10 && state.targetScore !== 20) {
-              state.targetScore = 10;
-            }
+            if (state.targetScore !== 10 && state.targetScore !== 20) state.targetScore = 10;
             if (typeof state.activeTeamIndex !== 'number' || state.activeTeamIndex < 0 || state.activeTeamIndex >= state.teams.length) {
               state.activeTeamIndex = 0;
             }
@@ -1807,7 +1523,7 @@
       if (b20) b20.classList.toggle('active', target === 20);
       const topBadge = document.getElementById('topbar-target-badge');
       const scoreBadge = document.getElementById('scoreboard-target-badge');
-      if (topBadge) topBadge.textContent = `🎯 Ziel: ${target} Pkt.`;
+      if (topBadge) topBadge.textContent = `Ziel: ${target} Pkt.`;
       if (scoreBadge) scoreBadge.textContent = `Ziel: ${target} Pkt.`;
     }
 
@@ -1864,9 +1580,7 @@
         });
       } else {
         state.teams.pop();
-        if (state.activeTeamIndex >= state.teams.length) {
-          state.activeTeamIndex = 0;
-        }
+        if (state.activeTeamIndex >= state.teams.length) state.activeTeamIndex = 0;
       }
       saveState();
       renderSetup();
@@ -1902,6 +1616,10 @@
       updateTurnBannerAndResolveButtons();
     }
 
+    function isLightColor(hex) {
+      return hex === '#f5d07a' || hex === '#f59e0b' || hex === '#38bdf8' || hex === '#10b981' || hex === '#e879f9';
+    }
+
     function updateTurnBannerAndResolveButtons() {
       ensureValidActiveTeam();
       const activeTeam = state.teams[state.activeTeamIndex];
@@ -1921,7 +1639,7 @@
       if (activeBtn) {
         activeBtn.textContent = `✓ Richtig (+1 für ${activeTeam.name})`;
         activeBtn.style.background = activeTeam.color;
-        activeBtn.style.color = (activeTeam.color === '#00f0ff' || activeTeam.color === '#ffb347' || activeTeam.color === '#00e6a8') ? '#0b031a' : '#fff';
+        activeBtn.style.color = isLightColor(activeTeam.color) ? '#110e08' : '#fff';
       }
 
       const stealSection = document.getElementById('steal-section');
@@ -1944,7 +1662,7 @@
             pBtn.style.fontSize = '0.86rem';
             pBtn.style.borderRadius = '999px';
             pBtn.style.background = team.color;
-            pBtn.style.color = (team.color === '#00f0ff' || team.color === '#ffb347' || team.color === '#00e6a8') ? '#0b031a' : '#fff';
+            pBtn.style.color = isLightColor(team.color) ? '#110e08' : '#fff';
             pBtn.textContent = '+1 ' + team.name;
             pBtn.onclick = () => awardPointAndAdvance(idx);
             pointBtns.appendChild(pBtn);
@@ -1992,13 +1710,13 @@
         card.style.borderLeftColor = team.color;
         if (isActive) {
           card.style.borderColor = team.color;
-          card.style.boxShadow = `0 0 18px ${team.color}66`;
+          card.style.boxShadow = `0 0 18px ${team.color}44`;
         }
         card.innerHTML = `
           <div class="team-info-wrap">
             <span>${isLeader ? '👑' : ''}</span>
             <input class="team-name-input" style="font-size:0.96rem;" value="${escapeHtml(team.name)}" oninput="updateTeamName(${idx}, this.value)" />
-            ${isActive ? `<span class="turn-badge" style="background:${team.color};">DRAN</span>` : ''}
+            ${isActive ? `<span class="turn-badge" style="background:${team.color}; color:${isLightColor(team.color) ? '#110e08' : '#fff'};">DRAN</span>` : ''}
           </div>
           <div class="team-score-controls">
             <button type="button" class="score-btn" onclick="adjustScore(${idx}, -1)">−</button>
@@ -2031,7 +1749,7 @@
 
       playEffect('yay');
       launchConfetti();
-      showToast(`🎉 YAY! +1 ${team.name}`, false, 1400);
+      showToast(`✨ YAY! +1 ${team.name}`, false, 1400);
       nextTurn(false);
       clearTimeout(nextScanTimeout);
       nextScanTimeout = setTimeout(() => nextCardScan(), 1600);
@@ -2086,7 +1804,112 @@
     }
 
     /* =========================================================================
-       JUBEL, KONFETTI & TOAST (VICE CITY PALETTE)
+       GOLDENE FUNKEN & CHAMPAGNER-STERNCHEN CANVAS (HINTERGRUND)
+       ========================================================================= */
+    const sparksCanvas = document.getElementById('sparks-canvas');
+    const sCtx = sparksCanvas.getContext('2d');
+    let sparks = [];
+
+    function resizeSparks() {
+      sparksCanvas.width = window.innerWidth;
+      sparksCanvas.height = window.innerHeight;
+    }
+
+    function createSpark(randomY = false) {
+      const isStar = Math.random() < 0.22;
+      const isBokeh = !isStar && Math.random() < 0.28;
+      return {
+        x: Math.random() * sparksCanvas.width,
+        y: randomY ? Math.random() * sparksCanvas.height : sparksCanvas.height + 16,
+        size: isBokeh ? 5 + Math.random() * 8 : isStar ? 4 + Math.random() * 5 : 1.4 + Math.random() * 2.2,
+        vy: isBokeh ? 0.25 + Math.random() * 0.45 : 0.45 + Math.random() * 0.85,
+        vx: (Math.random() - 0.5) * 0.35,
+        alpha: 0.22 + Math.random() * 0.55,
+        phase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.02 + Math.random() * 0.035,
+        isStar,
+        isBokeh,
+        color: Math.random() < 0.7 ? '#f5d07a' : (Math.random() < 0.5 ? '#fde68a' : '#f59e0b')
+      };
+    }
+
+    function initSparks() {
+      resizeSparks();
+      sparks = [];
+      const count = Math.min(58, Math.max(28, Math.floor(window.innerWidth / 24)));
+      for (let i = 0; i < count; i++) {
+        sparks.push(createSpark(true));
+      }
+    }
+
+    function drawFourPointStar(ctx, x, y, r, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.shadowColor = '#f5d07a';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const angle = (i * Math.PI) / 2;
+        const inner = angle + Math.PI / 4;
+        ctx.lineTo(x + Math.cos(angle) * r, y + Math.sin(angle) * r);
+        ctx.lineTo(x + Math.cos(inner) * (r * 0.28), y + Math.sin(inner) * (r * 0.28));
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateSparks() {
+      sCtx.clearRect(0, 0, sparksCanvas.width, sparksCanvas.height);
+      for (let i = 0; i < sparks.length; i++) {
+        const p = sparks[i];
+        p.y -= p.vy;
+        p.x += p.vx + Math.sin(p.phase) * 0.14;
+        p.phase += p.twinkleSpeed;
+
+        const pulse = 0.55 + 0.45 * Math.sin(p.phase * 1.4);
+        const alpha = p.alpha * pulse;
+
+        if (p.isStar) {
+          drawFourPointStar(sCtx, p.x, p.y, p.size, p.color, alpha);
+        } else if (p.isBokeh) {
+          sCtx.save();
+          sCtx.globalAlpha = alpha * 0.34;
+          const grad = sCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+          grad.addColorStop(0, p.color);
+          grad.addColorStop(1, 'transparent');
+          sCtx.fillStyle = grad;
+          sCtx.beginPath();
+          sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          sCtx.fill();
+          sCtx.restore();
+        } else {
+          sCtx.save();
+          sCtx.globalAlpha = alpha;
+          sCtx.fillStyle = p.color;
+          sCtx.shadowColor = '#f5d07a';
+          sCtx.shadowBlur = 7;
+          sCtx.beginPath();
+          sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          sCtx.fill();
+          sCtx.restore();
+        }
+
+        if (p.y < -20 || p.x < -20 || p.x > sparksCanvas.width + 20) {
+          sparks[i] = createSpark(false);
+        }
+      }
+      requestAnimationFrame(animateSparks);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeSparks();
+      resizeConfetti();
+    });
+
+    /* =========================================================================
+       GOLDENES KONFETTI & TOAST
        ========================================================================= */
     function showToast(text, isFail = false, duration = 1400) {
       const toast = document.getElementById('feedback-toast');
@@ -2105,12 +1928,10 @@
       confettiCanvas.width = window.innerWidth;
       confettiCanvas.height = window.innerHeight;
     }
-    window.addEventListener('resize', resizeConfetti);
-    resizeConfetti();
 
-    function launchConfetti(count = 110) {
+    function launchConfetti(count = 115) {
       resizeConfetti();
-      const palette = ['#ff2e93', '#00f0ff', '#ffb347', '#ff7a18', '#ffffff', '#9d4edd'];
+      const palette = ['#f5d07a', '#d4a843', '#fff6dc', '#f59e0b', '#ffffff', '#d97706'];
       for (let i = 0; i < count; i++) {
         confettiPieces.push({
           x: Math.random() * confettiCanvas.width,
@@ -2367,43 +2188,12 @@
       document.getElementById('resolve-box').classList.add('show');
     }
 
-    /* =========================================================================
-       HINTERGRUND BOKEH / SPARKLE PARTIKEL (VICE CITY NEON)
-       ========================================================================= */
-    function initBokehParticles() {
-      const layer = document.getElementById('bokeh-layer');
-      if (!layer) return;
-      const palette = ['#ff2e93', '#00f0ff', '#ff7a18', '#ffb347', '#9d4edd', '#ff85c0'];
-      const count = 20;
-      layer.innerHTML = '';
-      for (let i = 0; i < count; i++) {
-        const p = document.createElement('div');
-        p.className = 'bokeh-particle';
-        const size = 6 + Math.random() * 14;
-        const color = palette[i % palette.length];
-        const duration = 9 + Math.random() * 11;
-        const delay = -Math.random() * duration;
-        const left = Math.random() * 100;
-        const drift = (Math.random() - 0.5) * 90;
-        const opacity = (0.3 + Math.random() * 0.4).toFixed(2);
-        p.style.width = size + 'px';
-        p.style.height = size + 'px';
-        p.style.left = left + '%';
-        p.style.background = `radial-gradient(circle, ${color} 0%, transparent 72%)`;
-        p.style.boxShadow = `0 0 ${Math.round(size * 1.5)}px ${color}`;
-        p.style.animationDuration = duration + 's';
-        p.style.animationDelay = delay + 's';
-        p.style.setProperty('--p-drift', drift + 'px');
-        p.style.setProperty('--p-opacity', opacity);
-        layer.appendChild(p);
-      }
-    }
-
-    // Initialisierung beim Laden
-    initBokehParticles();
+    // Initialisierung
     loadState();
+    resizeConfetti();
+    initSparks();
+    animateSparks();
     try { startMusicLoop(); } catch (e) {}
   </script>
 </body>
 </html>
-```

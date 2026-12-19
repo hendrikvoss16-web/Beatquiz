@@ -1,10 +1,15 @@
+```html
 <!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BeatQuiz QR – Party-Musikquiz</title>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- html5-qrcode für den Kamera-Scanner -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
   <style>
     :root {
       --bg: #0f1117;
@@ -27,8 +32,11 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 55%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(124, 58, 237, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at bottom left, rgba(236, 72, 153, 0.16) 0%, transparent 45%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
@@ -38,11 +46,12 @@
       font-family: inherit;
     }
 
+    /* ---------- 3-SEITEN-ANSICHTEN ---------- */
     .screen {
       display: none;
       min-height: 100vh;
       padding: 20px;
-      animation: fadeIn 0.25s ease;
+      animation: fadeIn 0.28s ease;
     }
 
     .screen.active {
@@ -51,7 +60,7 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -61,66 +70,7 @@
       margin: 0 auto;
     }
 
-    /* ---------- LANDING SCREEN ---------- */
-    #screen-start {
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      gap: 24px;
-    }
-
-    .hero-vinyl {
-      width: 170px;
-      height: 170px;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle, #111 0 18%, var(--accent-2) 19% 21%, #18181b 22% 100%),
-        repeating-radial-gradient(circle, #27272a 0 2px, #111827 2px 5px);
-      border: 4px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 20px 50px rgba(124, 58, 237, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: spin 10s linear infinite;
-      margin: 0 auto;
-    }
-
-    .hero-vinyl::after {
-      content: "🎵";
-      font-size: 36px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 3px solid #fff;
-    }
-
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .brand-title {
-      font-size: clamp(2rem, 6vw, 3.2rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      margin: 0;
-      background: linear-gradient(135deg, #fff 20%, #c4b5fd 60%, #f9a8d4 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brand-sub {
-      color: var(--muted);
-      font-size: 1.05rem;
-      max-width: 420px;
-      margin: 0 auto;
-      line-height: 1.5;
-    }
-
+    /* ---------- BUTTONS ---------- */
     .btn {
       border: none;
       border-radius: 14px;
@@ -138,7 +88,11 @@
     }
 
     .btn:active { transform: scale(0.97); }
-    .btn:hover { filter: brightness(1.08); }
+    .btn:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -149,19 +103,15 @@
     .btn-red { background: var(--red); }
     .btn-ghost {
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .btn-lg {
-      padding: 16px 32px;
-      font-size: 1.1rem;
-      border-radius: 16px;
-      width: 100%;
-      max-width: 300px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    /* ---------- SETUP SCREEN ---------- */
-    #screen-setup {
-      justify-content: center;
+    .btn-lg {
+      padding: 16px 32px;
+      font-size: 1.08rem;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 320px;
     }
 
     .card {
@@ -169,11 +119,77 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: var(--radius);
       padding: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(10px);
+    }
+
+    /* ---------- SEITE 1: STARTBILDSCHIRM ---------- */
+    #screen-start {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 24px;
+    }
+
+    .hero-vinyl {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #111 0 18%, var(--accent-2) 19% 21%, #18181b 22% 100%),
+        repeating-radial-gradient(circle, #27272a 0 2px, #111827 2px 5px);
+      border: 4px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 55px rgba(124, 58, 237, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spin 10s linear infinite;
+      margin: 0 auto;
+    }
+
+    .hero-vinyl::after {
+      content: "🎵";
+      font-size: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #fff;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .brand-title {
+      font-size: clamp(2.2rem, 6vw, 3.4rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin: 0;
+      background: linear-gradient(135deg, #fff 15%, #c4b5fd 55%, #f9a8d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 420px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* ---------- SEITE 2: TEAM-SETUP ---------- */
+    #screen-setup {
+      justify-content: center;
     }
 
     .setup-box {
-      max-width: 560px;
+      max-width: 540px;
       width: 100%;
       margin: 0 auto;
     }
@@ -185,7 +201,7 @@
       background: var(--surface-2);
       padding: 12px 16px;
       border-radius: 14px;
-      margin: 16px 0;
+      margin: 18px 0;
     }
 
     .counter-controls {
@@ -195,13 +211,13 @@
     }
 
     .counter-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
       border: none;
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -210,7 +226,10 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
+      max-height: 48vh;
+      overflow-y: auto;
+      padding-right: 2px;
     }
 
     .team-setup-row {
@@ -223,13 +242,15 @@
     }
 
     .color-dot {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.6);
+      border: 2px solid rgba(255, 255, 255, 0.7);
       cursor: pointer;
       flex-shrink: 0;
+      transition: transform 0.12s ease;
     }
+    .color-dot:active { transform: scale(0.9); }
 
     .team-name-input {
       flex: 1;
@@ -245,13 +266,13 @@
 
     .team-name-input:focus {
       outline: none;
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.28);
       border-color: var(--accent);
     }
 
-    /* ---------- GAME SCREEN ---------- */
+    /* ---------- SEITE 3: SPIELANSICHT ---------- */
     #screen-game {
-      padding: 14px 14px 96px;
+      padding: 14px 14px 100px;
     }
 
     .topbar {
@@ -282,17 +303,18 @@
       align-items: center;
       gap: 6px;
       background: var(--surface);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 999px;
-      padding: 6px 10px;
+      padding: 5px 10px;
     }
 
     .music-pill input[type="range"] {
       width: 68px;
       accent-color: var(--accent-2);
+      cursor: pointer;
     }
 
-    /* Responsive Grid: Mobile stacked, Tablet side-by-side */
+    /* Handy: untereinander | Tablet & Desktop: nebeneinander */
     .game-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -306,16 +328,16 @@
       }
     }
 
-    /* Player Area */
+    /* Vinyl-Player */
     .player-card {
       text-align: center;
     }
 
     .vinyl-wrap {
       position: relative;
-      width: 170px;
-      height: 170px;
-      margin: 8px auto 14px;
+      width: 175px;
+      height: 175px;
+      margin: 6px auto 14px;
     }
 
     .vinyl {
@@ -345,7 +367,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.5rem;
+      font-size: 1.6rem;
+      font-weight: 800;
       border: 3px solid #fff;
       z-index: 2;
     }
@@ -377,9 +400,16 @@
     }
 
     .timer-text {
-      font-size: 1.4rem;
-      font-weight: 800;
+      font-size: 1.5rem;
+      font-weight: 900;
       font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+
+    .status-msg {
+      color: var(--muted);
+      font-size: 0.9rem;
+      min-height: 20px;
       margin-bottom: 10px;
     }
 
@@ -402,13 +432,6 @@
       margin: 0;
     }
 
-    .status-msg {
-      color: var(--muted);
-      font-size: 0.9rem;
-      min-height: 20px;
-      margin-bottom: 10px;
-    }
-
     .action-row {
       display: flex;
       gap: 10px;
@@ -417,16 +440,17 @@
       margin-top: 10px;
     }
 
-    /* Quick Resolve / Point Picker */
+    /* Schnellauflösung: +1 pro Team & Falsch */
     .resolve-box {
       display: none;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .resolve-box.show {
       display: block;
+      animation: fadeIn 0.22s ease;
     }
 
     .point-buttons {
@@ -467,7 +491,7 @@
     }
 
     .team-card.leader {
-      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.5);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.55);
     }
 
     .team-score-controls {
@@ -482,23 +506,24 @@
       font-weight: 800;
       min-width: 28px;
       text-align: center;
+      font-variant-numeric: tabular-nums;
     }
 
     .score-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       border: none;
       background: rgba(255, 255, 255, 0.1);
       color: #fff;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 800;
       cursor: pointer;
     }
 
     .score-btn.plus { background: var(--green); }
 
-    /* Fixed Bottom Scan Bar */
+    /* Unten fest gepinnter Scan-Button */
     .bottom-bar {
       position: fixed;
       left: 0;
@@ -520,7 +545,7 @@
       font-size: 1.05rem;
     }
 
-    /* Fullscreen Camera Modal Overlay */
+    /* Vollbild-Kamera-Pop-up */
     .scanner-modal {
       position: fixed;
       inset: 0;
@@ -552,6 +577,7 @@
       overflow: hidden;
       background: #000;
       border: 2px solid var(--accent);
+      min-height: 220px;
     }
 
     .manual-row {
@@ -561,15 +587,20 @@
 
     .manual-row input {
       flex: 1;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.95rem;
+      outline: none;
     }
 
-    /* Confetti Canvas & Feedback Toast */
+    .manual-row input:focus {
+      border-color: var(--accent-2);
+    }
+
+    /* Konfetti-Canvas & Feedback-Toast */
     #confetti-canvas {
       position: fixed;
       inset: 0;
@@ -583,20 +614,21 @@
       position: fixed;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%) scale(0.8);
+      transform: translate(-50%, -50%) scale(0.82);
       background: rgba(26, 29, 39, 0.96);
       border: 2px solid var(--accent-2);
       border-radius: 22px;
       padding: 18px 28px;
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 900;
       text-align: center;
       color: #fff;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
       z-index: 210;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
     }
 
     #feedback-toast.show {
@@ -611,6 +643,7 @@
 </head>
 <body>
 
+  <!-- Vollbild-Canvas für Konfetti & Toast-Meldung -->
   <canvas id="confetti-canvas"></canvas>
   <div id="feedback-toast"></div>
 
@@ -631,13 +664,13 @@
   <section id="screen-setup" class="screen">
     <div class="setup-box card">
       <h2 style="margin:0 0 6px;">Teams & Spieler</h2>
-      <p style="margin:0; color:var(--muted); font-size:0.95rem;">Lege fest, wie viele Teams mitspielen. Tippe auf den Namen zum Ändern oder auf den Punkt für die Farbe.</p>
+      <p style="margin:0; color:var(--muted); font-size:0.95rem;">Wähle 1 bis 12 Teams. Tippe auf den Farbpunkt zum Wechseln und bearbeite die Namen direkt.</p>
 
       <div class="setup-counter">
         <strong>Anzahl der Teams</strong>
         <div class="counter-controls">
           <button class="counter-btn" onclick="changeTeamCount(-1)">−</button>
-          <span id="setup-team-count" style="font-size:1.3rem; font-weight:800; min-width:24px; text-align:center;">2</span>
+          <span id="setup-team-count" style="font-size:1.35rem; font-weight:800; min-width:26px; text-align:center;">2</span>
           <button class="counter-btn" onclick="changeTeamCount(1)">+</button>
         </div>
       </div>
@@ -651,7 +684,7 @@
     </div>
   </section>
 
-  <!-- SEITE 3: SPIEL -->
+  <!-- SEITE 3: SPIELANSICHT -->
   <section id="screen-game" class="screen">
     <div class="container">
       <header class="topbar">
@@ -669,11 +702,11 @@
       </header>
 
       <div class="game-grid">
-        <!-- Linke Seite: Vinyl-Player -->
+        <!-- Linke Seite: Vinyl-Player (ohne Demo-Songs) -->
         <div class="card player-card">
           <div class="vinyl-wrap">
             <div id="vinyl" class="vinyl">
-              <img id="vinyl-cover" class="vinyl-cover" alt="Cover" />
+              <img id="vinyl-cover" class="vinyl-cover" alt="Cover" onerror="this.style.display='none'; document.getElementById('vinyl-center').style.display='flex';" />
               <div id="vinyl-center" class="vinyl-center">?</div>
             </div>
           </div>
@@ -694,7 +727,7 @@
             <button id="btn-reveal" class="btn btn-ghost" onclick="revealTrack()" disabled>👁 Auflösen</button>
           </div>
 
-          <!-- Erscheint nach dem Auflösen: Direkt Punkte geben & sofort weiter scannen -->
+          <!-- Erscheint nach dem Auflösen: Punkte vergeben & automatisch weiter scannen -->
           <div id="resolve-box" class="resolve-box">
             <div style="font-size:0.9rem; color:var(--muted); margin-bottom:6px;">Wer hat’s gewusst? (+1 Punkt & nächste Karte scannen)</div>
             <div id="point-buttons" class="point-buttons"></div>
@@ -706,7 +739,7 @@
         <div class="card">
           <div class="scoreboard-header">
             <h3>Punktestand</h3>
-            <button class="btn btn-ghost" style="padding:6px 10px; font-size:0.85rem;" onclick="addTeamInline()">+ Team</button>
+            <button class="btn btn-ghost" style="padding:6px 12px; font-size:0.85rem;" onclick="addTeamInline()">+ Team</button>
           </div>
           <div id="team-list" class="team-list"></div>
           <button class="btn btn-ghost" style="width:100%; margin-top:12px; font-size:0.88rem;" onclick="resetScores()">Punkte zurücksetzen</button>
@@ -714,13 +747,13 @@
       </div>
     </div>
 
-    <!-- Fester Scan-Button unten (kein Scrollen!) -->
+    <!-- Fester Scan-Button unten -->
     <div class="bottom-bar">
       <button class="btn btn-primary" onclick="openScanner()">📷 Nächste Karte scannen</button>
     </div>
   </section>
 
-  <!-- VOLLBILD KAMERA-OVERLAY -->
+  <!-- VOLLBILD-KAMERA-OVERLAY -->
   <div id="scanner-modal" class="scanner-modal">
     <div class="scanner-modal-inner">
       <div style="display:flex; align-items:center; justify-content:space-between;">
@@ -730,8 +763,8 @@
       <div id="qr-reader"></div>
       <p id="scanner-hint" style="margin:0; font-size:0.9rem; color:var(--muted);">Halte die Karte vor die Kamera. Das Fenster schließt sich nach dem Scan automatisch.</p>
       <div class="manual-row">
-        <input id="manual-input" type="text" placeholder="Oder Spotify-Link / Song eingeben..." />
-        <button class="btn btn-primary" style="padding:10px 14px;" onclick="handleManualSubmit()">Los</button>
+        <input id="manual-input" type="text" placeholder="Oder Spotify-Link / Songtitel eingeben..." onkeydown="if(event.key==='Enter') handleManualSubmit()" />
+        <button class="btn btn-primary" style="padding:10px 16px;" onclick="handleManualSubmit()">Los</button>
       </div>
     </div>
   </div>
@@ -740,7 +773,7 @@
 
   <script>
     const COLORS = ['#7c3aed', '#ec4899', '#10b981', '#f59e0b', '#3b82f6', '#ef4444', '#14b8a6', '#f97316'];
-    const STORAGE_KEY = 'beatquiz_qr_state_v2';
+    const STORAGE_KEY = 'beatquiz_qr_state_v3';
     const PREVIEW_SECONDS = 30;
 
     let state = {
@@ -760,7 +793,7 @@
 
     const audio = document.getElementById('audio-player');
 
-    /* ---------- PERSISTENCE ---------- */
+    /* ---------- PERSISTENZ (LOCALSTORAGE) ---------- */
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -795,7 +828,7 @@
       goToScreen('game');
     }
 
-    /* ---------- TEAM SETUP ---------- */
+    /* ---------- TEAM-SETUP (1 BIS 12 TEAMS) ---------- */
     function changeTeamCount(delta) {
       const next = state.teams.length + delta;
       if (next < 1 || next > 12) return;
@@ -903,7 +936,7 @@
       })[s]);
     }
 
-    /* ---------- CELEBRATION & FAIL FEEDBACK ---------- */
+    /* ---------- KONFETTI, „YAY!“ & „DÜ-DÜM“-EFFEKTE ---------- */
     function showToast(text, isFail = false, duration = 1400) {
       const toast = document.getElementById('feedback-toast');
       toast.textContent = text;
@@ -918,7 +951,7 @@
       launchConfetti();
       showToast(`🎉 YAY! +1 ${teamName}`, false, 1500);
       clearTimeout(nextScanTimeout);
-      nextScanTimeout = setTimeout(() => nextCardScan(), 1650);
+      nextScanTimeout = setTimeout(() => nextCardScan(), 1600);
     }
 
     function handleWrongAndNext() {
@@ -929,7 +962,6 @@
       nextScanTimeout = setTimeout(() => nextCardScan(), 1200);
     }
 
-    /* ---------- CONFETTI ANIMATION ---------- */
     const confettiCanvas = document.getElementById('confetti-canvas');
     const cCtx = confettiCanvas.getContext('2d');
     let confettiPieces = [];
@@ -945,7 +977,7 @@
     function launchConfetti() {
       resizeConfetti();
       const palette = ['#7c3aed', '#ec4899', '#10b981', '#f59e0b', '#3b82f6', '#facc15', '#ffffff'];
-      for (let i = 0; i < 110; i++) {
+      for (let i = 0; i < 115; i++) {
         confettiPieces.push({
           x: Math.random() * confettiCanvas.width,
           y: -20 - Math.random() * 140,
@@ -983,7 +1015,7 @@
       }
     }
 
-    /* ---------- QR SCANNER OVERLAY ---------- */
+    /* ---------- VOLLBILD-QR-SCANNER ---------- */
     async function openScanner() {
       clearTimeout(nextScanTimeout);
       stopPlayback();
@@ -991,6 +1023,11 @@
       const hint = document.getElementById('scanner-hint');
       modal.classList.add('open');
       hint.textContent = 'Kamera wird gestartet…';
+
+      if (typeof Html5Qrcode === 'undefined') {
+        hint.textContent = 'Scanner-Bibliothek nicht geladen. Nutze das Eingabefeld unten.';
+        return;
+      }
 
       if (!html5QrCode) {
         html5QrCode = new Html5Qrcode('qr-reader');
@@ -1007,7 +1044,7 @@
         hint.textContent = 'Halte den QR-Code der Karte in den Rahmen.';
       } catch (err) {
         scannerRunning = false;
-        hint.textContent = 'Kamera konnte nicht gestartet werden. Bitte Zugriff erlauben oder unten manuell eingeben.';
+        hint.textContent = 'Kamera konnte nicht gestartet werden (HTTPS & Berechtigung prüfen) oder unten manuell eingeben.';
       }
     }
 
@@ -1040,11 +1077,11 @@
       handleScannedValue(val);
     }
 
+    /* ---------- SPOTIFY oEmbed & ITUNES 30s-SUCHE ---------- */
     async function handleScannedValue(text) {
       setStatus('Song wird gesucht…');
       resetPlayerUI();
 
-      // Spotify-Link über oEmbed auflösen
       if (text.includes('spotify.com')) {
         try {
           const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(text)}`);
@@ -1059,11 +1096,9 @@
         } catch (e) {}
       }
 
-      // Sonst direkt als Suchbegriff versuchen
       await loadTrackByQuery(text.replace(/https?:\/\/\S+/g, '').trim() || text);
     }
 
-    /* ---------- ITUNES 30s PREVIEW ---------- */
     async function loadTrackByQuery(query) {
       resetPlayerUI();
       setStatus('Lade 30-Sekunden-Hörprobe…');
@@ -1093,6 +1128,7 @@
       }
     }
 
+    /* ---------- PLAYER & 30s-TIMER ---------- */
     function resetPlayerUI() {
       stopPlayback();
       isRevealed = false;
@@ -1170,7 +1206,7 @@
       document.getElementById('resolve-box').classList.add('show');
     }
 
-    /* ---------- DEZENTE QUIZ-HINTERGRUNDMUSIK & SOUNDEFFEKTE ---------- */
+    /* ---------- WEB AUDIO: QUIZ-HINTERGRUNDMUSIK & SOUNDEFFEKTE ---------- */
     let audioCtx = null;
     let musicOn = false;
     let musicTimer = null;
@@ -1234,7 +1270,6 @@
       const now = audioCtx.currentTime;
 
       if (type === 'yay') {
-        // Fröhlicher "Yay!"-Jubel-Akkord / Fanfare
         const chord = [523.25, 659.25, 783.99, 1046.50];
         chord.forEach((freq, i) => {
           const osc = audioCtx.createOscillator();
@@ -1251,7 +1286,6 @@
           osc.stop(start + 0.68);
         });
       } else if (type === 'fail') {
-        // Klassisches "Dü-düm" (tiefer abfallender Zwei-Ton)
         const notes = [
           { f: 293.66, start: 0, dur: 0.28 },
           { f: 220.00, start: 0.28, dur: 0.55 }
@@ -1288,7 +1322,6 @@
         osc.start(now);
         osc.stop(now + 0.3);
       } else {
-        // Timeout
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.connect(g);
@@ -1306,3 +1339,4 @@
   </script>
 </body>
 </html>
+```

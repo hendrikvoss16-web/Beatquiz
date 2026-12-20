@@ -207,6 +207,8 @@
     }
     .karaoke-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
     .karaoke-actions { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+    .karaoke-mode-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; border: 1px solid rgba(245, 208, 122, 0.35); background: rgba(245, 208, 122, 0.12); color: var(--gold); }
+    .karaoke-mode-badge.fallback { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #fcd34d; }
     .karaoke-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 14px; margin-top: 14px; width: 100%; }
     @media (max-width: 800px) { .karaoke-grid { grid-template-columns: minmax(0, 1fr); } }
     .karaoke-panel { background: var(--glass-2); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 15px; min-width: 0; overflow: hidden; }
@@ -289,6 +291,7 @@
         <div style="min-width:0;">
           <strong style="color:var(--gold); font-size:1.15rem;">🎤 Karaoke-Zugabe (optional)</strong>
           <div id="karaoke-context" style="font-size:0.84rem; color:var(--muted);">Freier Modus · Kein Zwang</div>
+          <div id="karaoke-mode-badge" class="karaoke-mode-badge fallback">Modus: .LRC / Takt-Klick</div>
         </div>
         <div class="karaoke-actions">
           <button class="btn btn-ghost" style="padding:8px 12px; font-size:0.86rem;" id="btn-fetch-lyrics" onclick="fetchKaraokeLyrics(true)">🔎 LRCLIB</button>
@@ -302,8 +305,8 @@
       <div class="karaoke-grid">
         <div class="karaoke-panel">
           <div class="karaoke-meta-inputs">
-            <input id="karaoke-artist" type="text" placeholder="Interpret" />
-            <input id="karaoke-title" type="text" placeholder="Songtitel" />
+            <input id="karaoke-artist" type="text" placeholder="Interpret" oninput="updateKaraokeYtLink()" />
+            <input id="karaoke-title" type="text" placeholder="Songtitel" oninput="updateKaraokeYtLink()" />
           </div>
           <div id="karaoke-status" style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Bereit für LRCLIB (online), .LRC oder MP3 (offline).</div>
 
@@ -705,13 +708,78 @@
     function restartSameTeams() { closeWinnerOverlay(); resetScores(); showTurnOverlay(state.teams[0], null); }
     function showToast(txt, fail = false, dur = 1400) { const el = document.getElementById('feedback-toast'); el.textContent = txt; el.classList.toggle('fail', fail); el.classList.add('show'); setTimeout(() => el.classList.remove('show'), dur); }
 
-    /* ---------- KARAOKE: AUDIO-SYNC + TAKT-KLICK + MIKROFON ---------- */
+    /* ---------- KARAOKE: PREFETCH, CACHE, AUDIO-SYNC, FALLBACK & MIKROFON ---------- */
     let karaokeCues = [{ t: 0, text: 'Text laden oder frei mitsingen' }, { t: 15, text: 'MP3 laden für exakten Takt' }];
     let karaokeDuration = 180, karaokeElapsed = 0, karaokePlaying = false, karaokeRaf = null, karaokeLastTick = 0;
     let karaokeClickOn = false, lastBeatIndex = -1, karaokeObjectUrl = null, karaokeSeq = 0;
     let kMicActive = false, kMicStream = null, kAudioCtx = null, kAnalyser = null, kBuf = null, kRaf = null, kLastNote = null, kStable = 0;
+    const prefetchCache = new Map();
+    let activeKaraokePrefetch = { mode: 'lrc-fallback', url: null, reason: 'idle' };
 
     function fmtTime(sec) { const s = Math.max(0, Math.floor(sec || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+    function setKaraokeModeBadge(mode, labelText) {
+      const el = document.getElementById('karaoke-mode-badge');
+      if (!el) return;
+      const isStream = mode === 'instrumental-url';
+      el.classList.toggle('fallback', !isStream);
+      el.textContent = labelText || (isStream ? 'Modus: Instrumental-Stream' : 'Modus: .LRC / Takt-Klick');
+    }
+
+    async function prefetchInstrumentalOrLrc(artist, title) {
+      const cleanArtist = (artist || '').trim();
+      const cleanTitle = (title || '').trim();
+      const cacheKey = `${cleanArtist.toLowerCase()}::${cleanTitle.toLowerCase()}`;
+
+      if (prefetchCache.has(cacheKey)) {
+        const cached = prefetchCache.get(cacheKey);
+        activeKaraokePrefetch = cached;
+        setKaraokeModeBadge(cached.mode, cached.mode === 'instrumental-url' ? 'Modus: Instrumental-Stream (Cache)' : 'Modus: .LRC / Takt-Klick (Cache)');
+        return cached;
+      }
+
+      if (!isOnline() || (!cleanArtist && !cleanTitle)) {
+        const res = { mode: 'lrc-fallback', url: null, reason: 'offline-or-empty' };
+        activeKaraokePrefetch = res;
+        setKaraokeModeBadge(res.mode, 'Modus: .LRC / Takt-Klick (Offline)');
+        return res;
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      const query = encodeURIComponent(`${cleanArtist} ${cleanTitle} instrumental`.trim());
+
+      try {
+        const searchUrl = `https://archive.org/advancedsearch.php?q=${query}+AND+mediatype:(audio)&fl[]=identifier,format&rows=1&output=json`;
+        const res = await fetch(searchUrl, { signal: controller.signal });
+        if (!res.ok) throw new Error('search-failed');
+
+        const data = await res.json();
+        const doc = data?.response?.docs?.[0];
+        const formats = Array.isArray(doc?.format) ? doc.format : [doc?.format].filter(Boolean);
+        const hasMp3 = formats.some(f => String(f).toLowerCase().includes('mp3'));
+        if (!doc?.identifier || !hasMp3) throw new Error('no-open-mp3');
+
+        const candidateUrl = `https://archive.org/download/${encodeURIComponent(doc.identifier)}/${encodeURIComponent(doc.identifier)}.mp3`;
+        const probe = await fetch(candidateUrl, { method: 'HEAD', signal: controller.signal });
+        if (!probe.ok || !probe.headers.get('content-type')?.includes('audio')) throw new Error('stream-unusable');
+
+        const result = { mode: 'instrumental-url', url: candidateUrl, reason: 'archive-ok' };
+        prefetchCache.set(cacheKey, result);
+        activeKaraokePrefetch = result;
+        setKaraokeModeBadge(result.mode, 'Modus: Instrumental-Stream (Archive.org)');
+        return result;
+      } catch {
+        if (typeof fetchKaraokeLyrics === 'function') fetchKaraokeLyrics(false);
+        const fallback = { mode: 'lrc-fallback', url: null, reason: 'fallback-lrc' };
+        prefetchCache.set(cacheKey, fallback);
+        activeKaraokePrefetch = fallback;
+        setKaraokeModeBadge(fallback.mode, 'Modus: .LRC / Takt-Klick');
+        return fallback;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
 
     function openKaraokeModal(withCurrentTrack) {
       clearTimeout(nextStepTimeout); stopPlayback();
@@ -723,6 +791,13 @@
         document.getElementById('karaoke-title').value = currentTrack.title || '';
       }
       updateKaraokeYtLink(); updateNetworkUI();
+      if (activeKaraokePrefetch.mode === 'instrumental-url' && activeKaraokePrefetch.url && !karaokeObjectUrl) {
+        karaokeAudio.src = activeKaraokePrefetch.url;
+        setKaraokeModeBadge('instrumental-url', 'Modus: Instrumental-Stream bereit');
+        document.getElementById('karaoke-status').textContent = 'Offener Instrumental-Stream im Hintergrund gefunden.';
+      } else {
+        setKaraokeModeBadge('lrc-fallback', 'Modus: .LRC / Takt-Klick');
+      }
       document.getElementById('karaoke-modal').classList.add('open');
       if (isOnline() && document.getElementById('karaoke-artist').value && document.getElementById('karaoke-title').value) fetchKaraokeLyrics(false);
     }
@@ -769,7 +844,7 @@
     document.getElementById('karaoke-lrc-input').addEventListener('change', (ev) => {
       const f = ev.target.files?.[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => { karaokeCues = parseKaraokeCues(String(r.result || '')); karaokeElapsed = 0; renderKaraokeSync(); document.getElementById('karaoke-status').textContent = `LRC „${f.name}“ geladen (${karaokeCues.length} Zeilen).`; };
+      r.onload = () => { karaokeCues = parseKaraokeCues(String(r.result || '')); karaokeElapsed = 0; renderKaraokeSync(); setKaraokeModeBadge('lrc-fallback', 'Modus: .LRC geladen'); document.getElementById('karaoke-status').textContent = `LRC „${f.name}“ geladen (${karaokeCues.length} Zeilen).`; };
       r.readAsText(f);
     });
 
@@ -779,6 +854,7 @@
       karaokeObjectUrl = URL.createObjectURL(f);
       karaokeAudio.src = karaokeObjectUrl;
       karaokeElapsed = 0;
+      setKaraokeModeBadge('instrumental-url', 'Modus: Lokale MP3');
       document.getElementById('karaoke-status').textContent = `MP3 geladen: ${f.name}`;
       startKaraokePlay();
     });
@@ -788,6 +864,15 @@
         karaokeDuration = karaokeAudio.duration;
         document.getElementById('k-scrub').max = String(karaokeDuration);
         document.getElementById('k-time-dur').textContent = fmtTime(karaokeDuration);
+      }
+    });
+    karaokeAudio.addEventListener('error', () => {
+      if (!karaokeObjectUrl) {
+        karaokeAudio.removeAttribute('src');
+        karaokeClickOn = true;
+        document.getElementById('btn-karaoke-click').textContent = '🥁 Takt-Klick: An';
+        setKaraokeModeBadge('lrc-fallback', 'Modus: .LRC / Takt-Klick (Fallback)');
+        document.getElementById('karaoke-status').textContent = 'Stream blockiert/CORS – sofort auf .LRC & Takt-Klick gewechselt.';
       }
     });
     karaokeAudio.addEventListener('ended', () => stopKaraokePlay());
@@ -984,6 +1069,10 @@
         if (!t?.previewUrl) return setStatus('Keine Hörprobe gefunden.');
         currentTrack = { title: t.trackName, artist: t.artistName, cover: (t.artworkUrl100 || '').replace('100x100', '400x400'), previewUrl: t.previewUrl, year: t.releaseDate ? t.releaseDate.slice(0, 4) : '' };
         audio.src = currentTrack.previewUrl;
+        document.getElementById('karaoke-artist').value = currentTrack.artist || '';
+        document.getElementById('karaoke-title').value = currentTrack.title || '';
+        updateKaraokeYtLink();
+        prefetchInstrumentalOrLrc(currentTrack.artist, currentTrack.title);
         document.getElementById('track-title').textContent = 'Geheimer Song geladen';
         document.getElementById('track-artist').textContent = 'Hört genau hin & ratet!';
         document.getElementById('btn-play-pause').disabled = false;

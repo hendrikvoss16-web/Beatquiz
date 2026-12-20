@@ -46,7 +46,7 @@
       min-height: 100vh;
     }
 
-    button, input {
+    button, input, textarea, select {
       font-family: inherit;
     }
 
@@ -135,6 +135,7 @@
       transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease;
       color: var(--text);
       background: var(--glass-2);
+      text-decoration: none;
     }
 
     .btn:active { transform: scale(0.97); }
@@ -224,8 +225,7 @@
       width: 156px;
       height: 156px;
       border-radius: 50%;
-      background:
-        repeating-radial-gradient(circle at 50% 50%, #1c1a1f 0px, #1c1a1f 3px, #111014 4px, #111014 6px);
+      background: repeating-radial-gradient(circle at 50% 50%, #1c1a1f 0px, #1c1a1f 3px, #111014 4px, #111014 6px);
       border: 2px solid #09080a;
       box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.85);
       display: flex;
@@ -237,8 +237,7 @@
       width: 122px;
       height: 122px;
       border-radius: 50%;
-      background:
-        radial-gradient(circle at 50% 50%, #2a2521 0%, #181519 52%, #0e0c10 100%);
+      background: radial-gradient(circle at 50% 50%, #2a2521 0%, #181519 52%, #0e0c10 100%);
       border: 1px solid rgba(245, 208, 122, 0.16);
       display: flex;
       align-items: center;
@@ -255,15 +254,12 @@
       52% { transform: scale(1.022); }
     }
 
-    /* Glatte, symmetrische goldene Staubkappe ohne Delle */
     .speaker-cap {
       width: 52px;
       height: 52px;
       border-radius: 50%;
       background: radial-gradient(circle at 38% 35%, #fbe3a1 0%, #d4a843 34%, #755312 72%, #241908 100%);
-      box-shadow:
-        0 3px 10px rgba(0, 0, 0, 0.75),
-        inset 0 1px 3px rgba(255, 245, 205, 0.35);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75), inset 0 1px 3px rgba(255, 245, 205, 0.35);
       border: 1px solid rgba(245, 208, 122, 0.35);
     }
 
@@ -339,7 +335,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin: 12px 0 18px;
+      margin: 12px 0 14px;
     }
 
     .goal-btn {
@@ -358,6 +354,28 @@
       color: #14110b;
       border-color: var(--gold);
       box-shadow: 0 6px 18px rgba(212, 168, 67, 0.28);
+    }
+
+    .bonus-setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--glass-2);
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(245, 208, 122, 0.14);
+      font-size: 0.92rem;
+    }
+
+    .bonus-setting-row select {
+      border-radius: 10px;
+      border: 1px solid rgba(245, 208, 122, 0.28);
+      background: #13101a;
+      color: var(--text);
+      padding: 7px 10px;
+      font-weight: 700;
     }
 
     .team-setup-list {
@@ -443,9 +461,7 @@
       gap: 10px;
     }
 
-    .avatar-popover.open {
-      display: flex;
-    }
+    .avatar-popover.open { display: flex; }
 
     .popover-action-btn {
       width: 100%;
@@ -483,9 +499,7 @@
       padding: 0;
     }
 
-    .palette-swatch:hover {
-      transform: scale(1.1);
-    }
+    .palette-swatch:hover { transform: scale(1.1); }
 
     .custom-color-row {
       display: flex;
@@ -547,6 +561,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
       flex-shrink: 0;
     }
 
@@ -616,9 +631,7 @@
       }
     }
 
-    .player-card {
-      text-align: center;
-    }
+    .player-card { text-align: center; }
 
     .vinyl-wrap {
       position: relative;
@@ -631,8 +644,7 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background:
-        repeating-radial-gradient(circle, #17151a 0 2px, #0b0a0d 2px 5px);
+      background: repeating-radial-gradient(circle, #17151a 0 2px, #0b0a0d 2px 5px);
       border: 3px solid rgba(245, 208, 122, 0.45);
       display: flex;
       align-items: center;
@@ -642,9 +654,7 @@
       overflow: hidden;
     }
 
-    .vinyl.playing {
-      animation: spin 4.5s linear infinite;
-    }
+    .vinyl.playing { animation: spin 4.5s linear infinite; }
 
     @keyframes spin {
       from { transform: rotate(0deg); }
@@ -716,17 +726,8 @@
       word-break: break-word;
     }
 
-    .track-title {
-      font-size: 1.12rem;
-      font-weight: 800;
-      margin: 0 0 4px;
-    }
-
-    .track-artist {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin: 0;
-    }
+    .track-title { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
+    .track-artist { color: var(--muted); font-size: 0.92rem; margin: 0; }
 
     .hitster-box {
       display: none;
@@ -738,9 +739,7 @@
       text-align: left;
     }
 
-    .hitster-box.show {
-      display: block;
-    }
+    .hitster-box.show { display: block; }
 
     .action-row {
       display: flex;
@@ -750,9 +749,7 @@
       margin-top: 10px;
     }
 
-    .action-row .btn {
-      flex: 1 1 130px;
-    }
+    .action-row .btn { flex: 1 1 130px; }
 
     .resolve-box {
       display: none;
@@ -761,9 +758,7 @@
       border-top: 1px solid rgba(245, 208, 122, 0.16);
     }
 
-    .resolve-box.show {
-      display: block;
-    }
+    .resolve-box.show { display: block; }
 
     .steal-buttons {
       display: flex;
@@ -782,17 +777,9 @@
       gap: 8px;
     }
 
-    .scoreboard-header h3 {
-      margin: 0;
-      font-size: 1.1rem;
-    }
+    .scoreboard-header h3 { margin: 0; font-size: 1.1rem; }
 
-    .team-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      width: 100%;
-    }
+    .team-list { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 
     .team-card {
       width: 100%;
@@ -832,12 +819,7 @@
       flex-shrink: 0;
     }
 
-    .score-num {
-      font-size: 1.18rem;
-      font-weight: 800;
-      min-width: 24px;
-      text-align: center;
-    }
+    .score-num { font-size: 1.18rem; font-weight: 800; min-width: 24px; text-align: center; }
 
     .score-btn {
       width: 32px;
@@ -851,9 +833,7 @@
       cursor: pointer;
     }
 
-    .score-btn.plus {
-      background: var(--green);
-    }
+    .score-btn.plus { background: var(--green); }
 
     /* ---------- FESTER SCAN-BUTTON UNTEN ---------- */
     .bottom-bar {
@@ -871,14 +851,9 @@
       z-index: 40;
     }
 
-    .bottom-bar .btn {
-      width: 100%;
-      max-width: 480px;
-      padding: 15px 24px;
-      font-size: 1.04rem;
-    }
+    .bottom-bar .btn { width: 100%; max-width: 480px; padding: 15px 24px; font-size: 1.04rem; }
 
-    /* ---------- TEAM-WECHSEL ZWISCHENBILD ---------- */
+    /* ---------- OVERLAYS ---------- */
     .turn-overlay {
       position: fixed;
       inset: 0;
@@ -895,10 +870,7 @@
       cursor: pointer;
     }
 
-    .turn-overlay.show {
-      display: flex;
-      animation: fadeIn 0.25s ease;
-    }
+    .turn-overlay.show { display: flex; animation: fadeIn 0.25s ease; }
 
     .turn-overlay-avatar {
       width: 128px;
@@ -913,13 +885,8 @@
       background: #1b1822;
     }
 
-    .turn-overlay-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .turn-overlay-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* ---------- GEWINNER-OVERLAY ---------- */
     .winner-overlay {
       position: fixed;
       inset: 0;
@@ -932,9 +899,7 @@
       padding: 20px;
     }
 
-    .winner-overlay.show {
-      display: flex;
-    }
+    .winner-overlay.show { display: flex; }
 
     .winner-card {
       width: 100%;
@@ -946,7 +911,84 @@
       gap: 14px;
     }
 
-    /* ---------- VOLLBILD QR-SCANNER ---------- */
+    /* ---------- OPTIONALES KARAOKE-MODAL ---------- */
+    .karaoke-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(5, 5, 9, 0.92);
+      backdrop-filter: blur(16px);
+      overflow-y: auto;
+    }
+
+    .karaoke-modal.open { display: flex; }
+
+    .karaoke-stage {
+      width: 100%;
+      max-width: 960px;
+      background: var(--glass);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+    }
+
+    .karaoke-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 800px) { .karaoke-grid { grid-template-columns: 1fr; } }
+
+    .karaoke-panel {
+      background: var(--glass-2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .lyrics-box {
+      background: rgba(8, 7, 12, 0.78);
+      border: 1px solid rgba(245, 208, 122, 0.22);
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      min-height: 145px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .lyric-dim { color: var(--muted); font-size: 0.94rem; }
+    .lyric-active { color: var(--gold); font-size: clamp(1.2rem, 2.5vw, 1.75rem); font-weight: 900; }
+
+    .barometer-track {
+      position: relative;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.35), rgba(16, 185, 129, 0.65) 50%, rgba(239, 68, 68, 0.35));
+      margin: 10px 0 6px;
+    }
+
+    .barometer-marker {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 14px;
+      height: 24px;
+      margin-left: -7px;
+      border-radius: 6px;
+      background: #fff;
+      transition: left 0.08s linear;
+    }
+
     .scanner-modal {
       position: fixed;
       inset: 0;
@@ -959,9 +1001,7 @@
       padding: 20px;
     }
 
-    .scanner-modal.open {
-      display: flex;
-    }
+    .scanner-modal.open { display: flex; }
 
     .scanner-modal-inner {
       width: 100%;
@@ -980,10 +1020,7 @@
       border: 2px solid var(--gold);
     }
 
-    .manual-row {
-      display: flex;
-      gap: 8px;
-    }
+    .manual-row { display: flex; gap: 8px; }
 
     .manual-row input {
       flex: 1;
@@ -996,7 +1033,6 @@
       font-size: 0.92rem;
     }
 
-    /* ---------- TOAST ---------- */
     #feedback-toast {
       position: fixed;
       top: 50%;
@@ -1018,23 +1054,19 @@
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    #feedback-toast.show {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-    }
-
-    #feedback-toast.fail {
-      border-color: var(--red);
-    }
+    #feedback-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #feedback-toast.fail { border-color: var(--red); }
   </style>
 </head>
 <body>
 
-  <!-- GLOBALE, FESTE FILE-INPUTS (außerhalb des Popovers, damit der Upload auf dem Handy immer ankommt) -->
+  <!-- GLOBALE, FESTE FILE-INPUTS -->
   <input id="global-selfie-input" type="file" accept="image/*" capture="user" style="display:none" />
   <input id="global-gallery-input" type="file" accept="image/*" style="display:none" />
+  <input id="karaoke-lrc-input" type="file" accept=".lrc,.txt" style="display:none" />
+  <input id="karaoke-mp3-input" type="file" accept="audio/*" style="display:none" />
 
-  <!-- ANIMIERTE HINTERGRUND-CANVAS (auf allen 3 Seiten aktiv) -->
+  <!-- ANIMIERTE HINTERGRUND-CANVAS -->
   <canvas id="sparks-canvas"></canvas>
   <canvas id="snow-canvas"></canvas>
   <canvas id="confetti-canvas"></canvas>
@@ -1075,6 +1107,70 @@
         <div style="display:flex; gap:10px;">
           <button class="btn btn-ghost" style="flex:1;" onclick="closeWinnerOverlay(); goToScreen('setup')">Zum Setup</button>
           <button class="btn btn-ghost" style="flex:1;" onclick="closeWinnerOverlay()">Weiterspielen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTIONALES KARAOKE-MODAL -->
+  <div id="karaoke-modal" class="karaoke-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeKaraokeModal()">
+    <div class="karaoke-stage">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <strong style="color:var(--gold); font-size:1.15rem;">🎤 Karaoke-Zugabe (optional)</strong>
+          <div id="karaoke-context" style="font-size:0.84rem; color:var(--muted);">Freier Modus · Kein Zwang</div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-ghost" style="padding:8px 12px; font-size:0.86rem;" id="btn-fetch-lyrics" onclick="fetchKaraokeLyrics(true)">🔎 LRCLIB</button>
+          <button class="btn btn-ghost" style="padding:8px 12px; font-size:0.86rem;" onclick="document.getElementById('karaoke-lrc-input').click()">📄 .LRC</button>
+          <button class="btn btn-ghost" style="padding:8px 12px; font-size:0.86rem;" onclick="document.getElementById('karaoke-mp3-input').click()">📁 MP3</button>
+          <a id="karaoke-yt-link" class="btn btn-ghost" style="padding:8px 12px; font-size:0.86rem;" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener">YouTube ↗</a>
+          <button class="btn btn-red" style="padding:8px 12px; font-size:0.86rem;" onclick="closeKaraokeModal()">Schließen</button>
+        </div>
+      </div>
+
+      <div class="karaoke-grid">
+        <div class="karaoke-panel">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <input id="karaoke-artist" type="text" placeholder="Interpret" style="padding:9px 11px; border-radius:10px; border:1px solid rgba(245,208,122,0.25); background:#100e16; color:var(--text);" />
+            <input id="karaoke-title" type="text" placeholder="Songtitel" style="padding:9px 11px; border-radius:10px; border:1px solid rgba(245,208,122,0.25); background:#100e16; color:var(--text);" />
+          </div>
+          <div id="karaoke-status" style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Bereit für LRCLIB, .LRC oder eigene Zeilen.</div>
+
+          <div class="lyrics-box">
+            <div id="k-lyric-prev" class="lyric-dim">Bereit für den Einsatz…</div>
+            <div id="k-lyric-active" class="lyric-active">Text laden oder frei mitsingen</div>
+            <div id="k-lyric-next" class="lyric-dim">Jury-Runde ohne Zwang</div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+            <button class="btn btn-primary" style="padding:9px 14px; font-size:0.88rem;" id="btn-karaoke-play" onclick="toggleKaraokePlay()">▶ Takt / Audio</button>
+            <button class="btn btn-ghost" style="padding:9px 14px; font-size:0.88rem;" onclick="toggleKaraokeEditor()">✍️ Eigene Zeilen</button>
+            <button class="btn btn-green" style="padding:9px 14px; font-size:0.88rem; display:none;" id="btn-karaoke-bonus" onclick="awardKaraokeBonus()">+1 Bonus-Punkt</button>
+          </div>
+
+          <div id="karaoke-editor" style="display:none; margin-top:10px;">
+            <textarea id="karaoke-custom-lines" rows="4" placeholder="[00:05.00] Erste Zeile&#10;[00:10.00] Zweite Zeile" style="width:100%; border-radius:10px; border:1px solid rgba(245,208,122,0.25); background:#100e16; color:var(--text); padding:9px;"></textarea>
+            <button class="btn btn-primary" style="margin-top:6px; padding:8px 12px; font-size:0.85rem;" onclick="applyKaraokeLines()">Zeilen übernehmen</button>
+          </div>
+        </div>
+
+        <div class="karaoke-panel">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <strong style="color:var(--gold);">🎛️ Stimm-Barometer</strong>
+            <button class="btn btn-ghost" style="padding:6px 10px; font-size:0.82rem;" id="btn-karaoke-mic" onclick="toggleKaraokeMic()">Mic starten</button>
+          </div>
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:12px;">
+            <span id="k-note" style="font-size:1.8rem; font-weight:900; color:var(--gold);">--</span>
+            <span id="k-hz" style="font-size:0.85rem; color:var(--muted);">0 Hz · Stabilität: --</span>
+          </div>
+          <div class="barometer-track"><div id="k-marker" class="barometer-marker"></div></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted);">
+            <span>Tiefer</span><span>Ruhig / Mittig</span><span>Höher</span>
+          </div>
+          <p id="k-mic-hint" style="font-size:0.78rem; color:var(--muted); margin:12px 0 0; line-height:1.4;">
+            Zeigt echte Tonhöhe über das Mikrofon – ohne SingStar-Wertung gegen fremde Songs.
+          </p>
         </div>
       </div>
     </div>
@@ -1134,6 +1230,14 @@
         <button id="goal-20" class="goal-btn" onclick="setTargetScore(20)">20 Punkte</button>
       </div>
 
+      <div class="bonus-setting-row">
+        <span>Optionales Bonus-Karaoke</span>
+        <select id="karaoke-bonus-mode" onchange="setKaraokeBonusMode(this.value)">
+          <option value="0">0 (nur Show)</option>
+          <option value="1">+1 Punkt (Jury)</option>
+        </select>
+      </div>
+
       <div id="setup-team-list" class="team-setup-list"></div>
 
       <div style="display:flex; gap:10px;">
@@ -1153,6 +1257,7 @@
           <span id="goal-badge" class="goal-badge">Ziel: 10 Pkt.</span>
         </div>
         <div class="topbar-right">
+          <button class="btn btn-ghost" style="padding:8px 11px; font-size:0.86rem;" onclick="openKaraokeModal(false)">🎤 Karaoke</button>
           <div class="music-pill">
             <button id="btn-music" class="btn btn-ghost" style="padding:4px 8px; border:none;" onclick="toggleMusic()" title="Musik an/aus">🎵</button>
             <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.25" oninput="setMusicVolume(this.value)" />
@@ -1216,6 +1321,7 @@
           <div id="resolve-box" class="resolve-box">
             <button id="btn-correct-active" class="btn btn-green" style="width:100%; margin-bottom:10px; padding:14px;" onclick="handleCorrectActive()">✓ Richtig (+1)</button>
             <button class="btn btn-red" style="width:100%; padding:13px;" onclick="handleWrongAndNext()">✗ Falsch / Weiter → Nächstes Team</button>
+            <button class="btn btn-ghost" style="width:100%; margin-top:8px; padding:11px;" onclick="openKaraokeModal(true)">🎤 Bonus-Karaoke (optional)</button>
             <div id="steal-wrap" style="margin-top:12px;">
               <div style="font-size:0.82rem; color:var(--muted);">Oder geklaut von einem anderen Team:</div>
               <div id="steal-buttons" class="steal-buttons"></div>
@@ -1258,17 +1364,20 @@
   </div>
 
   <audio id="audio-player" playsinline></audio>
+  <audio id="karaoke-audio" playsinline></audio>
 
   <script>
     const PALETTE = [
       '#f5d07a', '#ec4899', '#7c3aed', '#10b981', '#3b82f6',
       '#ef4444', '#f97316', '#14b8a6', '#e879f9', '#facc15'
     ];
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
     const STORAGE_KEY = 'beat_quiz_silvester_v1';
     const PREVIEW_SECONDS = 30;
 
     let state = {
       targetScore: 10,
+      karaokeBonusMode: 0,
       activeTeamIndex: 0,
       teams: [
         { id: 1, name: 'Team 1', score: 0, color: PALETTE[0], avatar: null },
@@ -1288,6 +1397,7 @@
     let avatarTargetTeamIndex = null;
 
     const audio = document.getElementById('audio-player');
+    const karaokeAudio = document.getElementById('karaoke-audio');
 
     /* ---------- GLOBALER SELFIE- & GALERIE-UPLOAD ---------- */
     function openSelfieCapture(teamIndex) {
@@ -1315,15 +1425,10 @@
       const targetIdx = avatarTargetTeamIndex;
       const reader = new FileReader();
 
-      reader.onerror = () => {
-        showToast('Bild konnte nicht gelesen werden', true, 2000);
-      };
-
+      reader.onerror = () => showToast('Bild konnte nicht gelesen werden', true, 2000);
       reader.onload = (e) => {
         const img = new Image();
-        img.onerror = () => {
-          showToast('Bildformat nicht unterstützt (evtl. HEIC)', true, 2400);
-        };
+        img.onerror = () => showToast('Bildformat nicht unterstützt (evtl. HEIC)', true, 2400);
         img.onload = () => {
           try {
             const size = 160;
@@ -1331,14 +1436,11 @@
             canvas.width = size;
             canvas.height = size;
             const ctx = canvas.getContext('2d');
-
             const minSide = Math.min(img.width, img.height);
             const sx = (img.width - minSide) / 2;
             const sy = (img.height - minSide) / 2;
             ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-            state.teams[targetIdx].avatar = dataUrl;
+            state.teams[targetIdx].avatar = canvas.toDataURL('image/jpeg', 0.8);
             saveState();
             renderSetup();
             renderScoreboard();
@@ -1350,7 +1452,6 @@
         };
         img.src = e.target.result;
       };
-
       reader.readAsDataURL(file);
     }
 
@@ -1388,19 +1489,15 @@
       const pop = document.getElementById('avatar-popover');
       document.getElementById('pop-remove-btn').style.display = team.avatar ? 'flex' : 'none';
       document.getElementById('custom-color-input').value = team.color || '#f5d07a';
-
       pop.classList.add('open');
 
       const rect = event.currentTarget.getBoundingClientRect();
-      const popW = 248;
-      const popH = 260;
+      const popW = 248, popH = 260;
       let left = rect.left;
       let top = rect.bottom + 8;
-
       if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
       if (left < 12) left = 12;
       if (top + popH > window.innerHeight - 12) top = Math.max(12, rect.top - popH - 8);
-
       pop.style.left = left + 'px';
       pop.style.top = top + 'px';
     }
@@ -1427,14 +1524,8 @@
       }
     });
 
-    /* ---------- WEB AUDIO API (AMBIENT, KLICK, YAY, FAIL, CHIME) ---------- */
-    let audioCtx = null;
-    let musicOn = true;
-    let musicStarted = false;
-    let musicTimer = null;
-    let musicGain = null;
-    let targetVol = 0.25;
-    let chordStep = 0;
+    /* ---------- WEB AUDIO API ---------- */
+    let audioCtx = null, musicOn = true, musicStarted = false, musicTimer = null, musicGain = null, targetVol = 0.25, chordStep = 0;
 
     function initAudioCtx() {
       if (!audioCtx) {
@@ -1445,9 +1536,7 @@
         musicGain.gain.value = targetVol * 0.14;
         musicGain.connect(audioCtx.destination);
       }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       if (musicOn && !musicStarted) startMusicLoop();
     }
 
@@ -1500,9 +1589,7 @@
 
     function setMusicVolume(v) {
       targetVol = parseFloat(v);
-      if (musicGain && audioCtx) {
-        musicGain.gain.setTargetAtTime(targetVol * 0.14, audioCtx.currentTime, 0.1);
-      }
+      if (musicGain && audioCtx) musicGain.gain.setTargetAtTime(targetVol * 0.14, audioCtx.currentTime, 0.1);
     }
 
     function duckMusic(active) {
@@ -1511,7 +1598,6 @@
       musicGain.gain.setTargetAtTime(g, audioCtx.currentTime, 0.15);
     }
 
-    // Moderner, dezenter Konsolen-Klickton (kein Mario-Sprung)
     function playClickSound() {
       initAudioCtx();
       if (!audioCtx || audioCtx.state !== 'running') return;
@@ -1534,7 +1620,6 @@
       initAudioCtx();
       if (!audioCtx || audioCtx.state !== 'running') return;
       const now = audioCtx.currentTime;
-
       if (type === 'yay') {
         [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
           const osc = audioCtx.createOscillator();
@@ -1551,10 +1636,7 @@
           osc.stop(start + 0.68);
         });
       } else if (type === 'fail') {
-        [
-          { f: 293.66, start: 0, dur: 0.28 },
-          { f: 220.00, start: 0.28, dur: 0.52 }
-        ].forEach(n => {
+        [{ f: 293.66, start: 0, dur: 0.28 }, { f: 220.00, start: 0.28, dur: 0.52 }].forEach(n => {
           const osc = audioCtx.createOscillator();
           const filter = audioCtx.createBiquadFilter();
           const g = audioCtx.createGain();
@@ -1624,6 +1706,7 @@
           if (Array.isArray(parsed.teams) && parsed.teams.length > 0) {
             state = {
               targetScore: parsed.targetScore === 20 ? 20 : 10,
+              karaokeBonusMode: parsed.karaokeBonusMode === 1 ? 1 : 0,
               activeTeamIndex: Math.min(parsed.activeTeamIndex || 0, parsed.teams.length - 1),
               teams: parsed.teams
             };
@@ -1634,11 +1717,7 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        // Falls localStorage voll ist (z.B. viele große Fotos)
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     /* ---------- NAVIGATION ---------- */
@@ -1661,6 +1740,11 @@
       state.targetScore = val;
       document.getElementById('goal-10').classList.toggle('active', val === 10);
       document.getElementById('goal-20').classList.toggle('active', val === 20);
+      saveState();
+    }
+
+    function setKaraokeBonusMode(val) {
+      state.karaokeBonusMode = Number(val) === 1 ? 1 : 0;
       saveState();
     }
 
@@ -1692,9 +1776,7 @@
     }
 
     function renderAvatarInner(team) {
-      if (team.avatar) {
-        return `<img src="${team.avatar}" alt="${escapeHtml(team.name)}" />`;
-      }
+      if (team.avatar) return `<img src="${team.avatar}" alt="${escapeHtml(team.name)}" />`;
       return `<div class="team-avatar-dot" style="background:${team.color}"></div>`;
     }
 
@@ -1702,6 +1784,7 @@
       document.getElementById('setup-team-count').textContent = state.teams.length;
       document.getElementById('goal-10').classList.toggle('active', state.targetScore === 10);
       document.getElementById('goal-20').classList.toggle('active', state.targetScore === 20);
+      document.getElementById('karaoke-bonus-mode').value = String(state.karaokeBonusMode);
       const list = document.getElementById('setup-team-list');
       list.innerHTML = '';
       state.teams.forEach((team, idx) => {
@@ -1733,9 +1816,7 @@
       state.teams[idx].score = Math.max(0, state.teams[idx].score + delta);
       saveState();
       renderScoreboard();
-      if (delta > 0 && state.teams[idx].score >= state.targetScore) {
-        showWinner(state.teams[idx]);
-      }
+      if (delta > 0 && state.teams[idx].score >= state.targetScore) showWinner(state.teams[idx]);
     }
 
     function resetScores() {
@@ -1774,16 +1855,11 @@
 
       list.innerHTML = '';
       stealWrap.innerHTML = '';
-
-      if (activeTeam) {
-        const correctBtn = document.getElementById('btn-correct-active');
-        correctBtn.textContent = `✓ Richtig (+1 für ${activeTeam.name})`;
-      }
+      if (activeTeam) document.getElementById('btn-correct-active').textContent = `✓ Richtig (+1 für ${activeTeam.name})`;
 
       state.teams.forEach((team, idx) => {
         const isLeader = maxScore > 0 && team.score === maxScore;
         const isActive = idx === state.activeTeamIndex;
-
         const card = document.createElement('div');
         card.className = 'team-card' + (isActive ? ' active-turn' : '');
         card.style.borderLeftColor = team.color;
@@ -1836,12 +1912,7 @@
       renderScoreboard();
       playEffect('yay');
       launchConfetti();
-
-      if (team.score >= state.targetScore) {
-        showWinner(team);
-        return;
-      }
-
+      if (team.score >= state.targetScore) return showWinner(team);
       showToast(`🎉 YAY! +1 ${team.name}`, false, 1400);
       nextRoundTransition();
     }
@@ -1854,12 +1925,7 @@
       renderScoreboard();
       playEffect('yay');
       launchConfetti();
-
-      if (team.score >= state.targetScore) {
-        showWinner(team);
-        return;
-      }
-
+      if (team.score >= state.targetScore) return showWinner(team);
       showToast(`🔥 Geklaut! +1 ${team.name}`, false, 1400);
       nextRoundTransition();
     }
@@ -1877,34 +1943,25 @@
       renderScoreboard();
       updateTurnBanner();
       const nextTeam = state.teams[state.activeTeamIndex];
-
       clearTimeout(nextStepTimeout);
-      nextStepTimeout = setTimeout(() => {
-        showTurnOverlay(nextTeam, () => openScanner());
-      }, delay);
+      nextStepTimeout = setTimeout(() => showTurnOverlay(nextTeam, () => openScanner()), delay);
     }
 
     function showTurnOverlay(team, onDone) {
       if (!team) return;
       clearTimeout(turnOverlayTimeout);
       turnOverlayCallback = onDone;
-
       const ov = document.getElementById('turn-overlay');
       const av = document.getElementById('turn-overlay-avatar');
       const nm = document.getElementById('turn-overlay-name');
-
       av.style.borderColor = team.color;
       av.style.boxShadow = `0 0 42px ${team.color}66`;
       av.innerHTML = renderAvatarInner(team);
       nm.textContent = `${team.name}, du bist dran!`;
       nm.style.color = team.color;
-
       ov.classList.add('show');
       playEffect('turn');
-
-      turnOverlayTimeout = setTimeout(() => {
-        dismissTurnOverlay();
-      }, 1900);
+      turnOverlayTimeout = setTimeout(() => dismissTurnOverlay(), 1900);
     }
 
     function dismissTurnOverlay() {
@@ -1935,15 +1992,8 @@
       setTimeout(launchConfetti, 450);
     }
 
-    function closeWinnerOverlay() {
-      document.getElementById('winner-overlay').classList.remove('show');
-    }
-
-    function restartSameTeams() {
-      closeWinnerOverlay();
-      resetScores();
-      showTurnOverlay(state.teams[0], null);
-    }
+    function closeWinnerOverlay() { document.getElementById('winner-overlay').classList.remove('show'); }
+    function restartSameTeams() { closeWinnerOverlay(); resetScores(); showTurnOverlay(state.teams[0], null); }
 
     function showToast(text, isFail = false, duration = 1400) {
       const toast = document.getElementById('feedback-toast');
@@ -1953,31 +2003,268 @@
       setTimeout(() => toast.classList.remove('show'), duration);
     }
 
+    /* ---------- OPTIONALES KARAOKE-MODAL ---------- */
+    let karaokeCues = [
+      { t: 0, text: 'Eigene Zeilen laden oder LRCLIB testen' },
+      { t: 15, text: 'Freiwillige Zugabe – kein Zwang' }
+    ];
+    let karaokeTimer = null, karaokePlaying = false, karaokeElapsed = 0, karaokeSeq = 0;
+    let kMicActive = false, kMicStream = null, kAudioCtx = null, kAnalyser = null, kBuf = null, kLastNote = null, kStable = 0;
+
+    function openKaraokeModal(withCurrentTrack) {
+      clearTimeout(nextStepTimeout);
+      stopPlayback();
+      const team = state.teams[state.activeTeamIndex] || { name: 'Team 1' };
+      document.getElementById('karaoke-context').textContent =
+        `${team.name} · Bonus-Modus: ${state.karaokeBonusMode ? '+1 Punkt' : 'nur Show'}`;
+      document.getElementById('btn-karaoke-bonus').style.display = state.karaokeBonusMode ? 'inline-flex' : 'none';
+
+      if (withCurrentTrack && currentTrack) {
+        document.getElementById('karaoke-artist').value = currentTrack.artist || '';
+        document.getElementById('karaoke-title').value = currentTrack.title || '';
+      }
+      updateKaraokeYtLink();
+      document.getElementById('karaoke-modal').classList.add('open');
+      if (document.getElementById('karaoke-artist').value && document.getElementById('karaoke-title').value) {
+        fetchKaraokeLyrics(false);
+      }
+    }
+
+    function closeKaraokeModal() {
+      stopKaraokePlay();
+      stopKaraokeMic();
+      document.getElementById('karaoke-modal').classList.remove('open');
+    }
+
+    function updateKaraokeYtLink() {
+      const q = `${document.getElementById('karaoke-artist').value} ${document.getElementById('karaoke-title').value} karaoke`.trim();
+      document.getElementById('karaoke-yt-link').href =
+        `https://www.youtube.com/results?search_query=${encodeURIComponent(q || 'karaoke')}`;
+    }
+
+    function parseKaraokeCues(raw, dur = 180) {
+      const synced = [];
+      raw.split('\n').forEach(line => {
+        const m = line.trim().match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.+)$/);
+        if (m) synced.push({ t: Number(m[1]) * 60 + Number(m[2]), text: m[3].trim() });
+      });
+      if (synced.length) return synced.filter(c => c.text).sort((a, b) => a.t - b.t);
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      const step = lines.length ? Math.max(4, dur / lines.length) : 15;
+      return lines.map((text, i) => ({ t: i * step, text }));
+    }
+
+    async function fetchKaraokeLyrics(manualClick) {
+      const artist = document.getElementById('karaoke-artist').value.trim();
+      const title = document.getElementById('karaoke-title').value.trim();
+      updateKaraokeYtLink();
+      if (!artist || !title) return;
+
+      const seq = ++karaokeSeq;
+      const btn = document.getElementById('btn-fetch-lyrics');
+      btn.disabled = true;
+      document.getElementById('karaoke-status').textContent = 'Suche bei LRCLIB…';
+
+      try {
+        let data = null;
+        const getRes = await fetch(`https://lrclib.net/api/get?artist_name=${encodeURIComponent(artist)}&track_name=${encodeURIComponent(title)}`);
+        if (getRes.ok) data = await getRes.json();
+        else {
+          const sRes = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(`${artist} ${title}`)}`);
+          if (sRes.ok) {
+            const list = await sRes.json();
+            if (Array.isArray(list) && list.length) data = list[0];
+          }
+        }
+        if (seq !== karaokeSeq) return;
+        const raw = data?.syncedLyrics || data?.plainLyrics || '';
+        if (!raw.trim()) {
+          document.getElementById('karaoke-status').textContent =
+            manualClick ? 'Keine LRCLIB-Lyrics gefunden – .LRC oder eigene Zeilen nutzen.' : 'Kein LRCLIB-Treffer.';
+          return;
+        }
+        karaokeCues = parseKaraokeCues(raw);
+        karaokeElapsed = 0;
+        renderKaraokeCues();
+        document.getElementById('karaoke-status').textContent =
+          data?.syncedLyrics ? `Synchronisierte LRCLIB-Lyrics (${karaokeCues.length} Zeilen).` : `Klartext geladen (${karaokeCues.length} Zeilen).`;
+      } catch {
+        if (seq === karaokeSeq) document.getElementById('karaoke-status').textContent = 'LRCLIB nicht erreichbar – Fallback aktiv.';
+      } finally {
+        if (seq === karaokeSeq) btn.disabled = false;
+      }
+    }
+
+    document.getElementById('karaoke-lrc-input').addEventListener('change', (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        karaokeCues = parseKaraokeCues(String(reader.result || ''));
+        karaokeElapsed = 0;
+        renderKaraokeCues();
+        document.getElementById('karaoke-status').textContent = `LRC „${file.name}“ geladen (${karaokeCues.length} Zeilen).`;
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('karaoke-mp3-input').addEventListener('change', (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      karaokeAudio.src = URL.createObjectURL(file);
+      document.getElementById('karaoke-status').textContent = `MP3 geladen: ${file.name}`;
+      startKaraokePlay();
+    });
+
+    function toggleKaraokeEditor() {
+      const ed = document.getElementById('karaoke-editor');
+      ed.style.display = ed.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function applyKaraokeLines() {
+      const raw = document.getElementById('karaoke-custom-lines').value;
+      const parsed = parseKaraokeCues(raw);
+      if (parsed.length) {
+        karaokeCues = parsed;
+        karaokeElapsed = 0;
+        renderKaraokeCues();
+        document.getElementById('karaoke-status').textContent = `Eigene Zeilen übernommen (${karaokeCues.length}).`;
+      }
+      toggleKaraokeEditor();
+    }
+
+    function toggleKaraokePlay() {
+      if (karaokePlaying) stopKaraokePlay();
+      else startKaraokePlay();
+    }
+
+    function startKaraokePlay() {
+      karaokePlaying = true;
+      duckMusic(true);
+      document.getElementById('btn-karaoke-play').textContent = '⏸ Pause';
+      if (karaokeAudio.src) karaokeAudio.play().catch(() => {});
+      clearInterval(karaokeTimer);
+      karaokeTimer = setInterval(() => {
+        karaokeElapsed = karaokeAudio.src && !karaokeAudio.paused ? karaokeAudio.currentTime : karaokeElapsed + 0.25;
+        renderKaraokeCues();
+      }, 250);
+    }
+
+    function stopKaraokePlay() {
+      karaokePlaying = false;
+      clearInterval(karaokeTimer);
+      karaokeAudio.pause();
+      document.getElementById('btn-karaoke-play').textContent = '▶ Takt / Audio';
+      duckMusic(false);
+    }
+
+    function renderKaraokeCues() {
+      let idx = 0;
+      for (let i = 0; i < karaokeCues.length; i++) {
+        if (karaokeElapsed >= karaokeCues[i].t) idx = i;
+      }
+      document.getElementById('k-lyric-prev').textContent = karaokeCues[(idx - 1 + karaokeCues.length) % karaokeCues.length]?.text || '';
+      document.getElementById('k-lyric-active').textContent = karaokeCues[idx]?.text || '';
+      document.getElementById('k-lyric-next').textContent = karaokeCues[(idx + 1) % karaokeCues.length]?.text || '';
+    }
+
+    function awardKaraokeBonus() {
+      if (!state.karaokeBonusMode) return;
+      const team = state.teams[state.activeTeamIndex];
+      team.score += 1;
+      saveState();
+      renderScoreboard();
+      playEffect('yay');
+      launchConfetti();
+      showToast(`🎤 +1 Bonus für ${team.name}`, false, 1400);
+      if (team.score >= state.targetScore) {
+        closeKaraokeModal();
+        showWinner(team);
+      }
+    }
+
+    async function toggleKaraokeMic() {
+      if (kMicActive) return stopKaraokeMic();
+      try {
+        kMicStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        kAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = kAudioCtx.createMediaStreamSource(kMicStream);
+        kAnalyser = kAudioCtx.createAnalyser();
+        kAnalyser.fftSize = 2048;
+        kBuf = new Float32Array(kAnalyser.fftSize);
+        src.connect(kAnalyser);
+        kMicActive = true;
+        document.getElementById('btn-karaoke-mic').textContent = 'Mic aus';
+        tickKaraokePitch();
+      } catch {
+        document.getElementById('k-mic-hint').textContent = 'Mikrofon nicht freigegeben.';
+      }
+    }
+
+    function stopKaraokeMic() {
+      kMicStream?.getTracks().forEach(t => t.stop());
+      kMicActive = false;
+      document.getElementById('btn-karaoke-mic').textContent = 'Mic starten';
+      document.getElementById('k-note').textContent = '--';
+      document.getElementById('k-hz').textContent = '0 Hz · Stabilität: --';
+      document.getElementById('k-marker').style.left = '50%';
+    }
+
+    function autoCorrelate(buf, sr) {
+      let rms = 0;
+      for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+      rms = Math.sqrt(rms / buf.length);
+      if (rms < 0.015) return -1;
+      let bestOffset = -1, bestCorr = 0;
+      for (let offset = Math.floor(sr / 1000); offset < Math.floor(sr / 70); offset++) {
+        let corr = 0;
+        for (let i = 0; i < buf.length - offset; i++) corr += buf[i] * buf[i + offset];
+        corr /= (buf.length - offset);
+        if (corr > bestCorr) { bestCorr = corr; bestOffset = offset; }
+      }
+      return bestOffset > 0 ? sr / bestOffset : -1;
+    }
+
+    function tickKaraokePitch() {
+      if (!kMicActive || !kAnalyser || !kAudioCtx) return;
+      kAnalyser.getFloatTimeDomainData(kBuf);
+      const freq = autoCorrelate(kBuf, kAudioCtx.sampleRate);
+      if (freq > 65 && freq < 1100) {
+        const midi = Math.round(12 * Math.log2(freq / 440) + 69);
+        const label = `${NOTE_NAMES[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`;
+        const ideal = 440 * Math.pow(2, (midi - 69) / 12);
+        const cents = Math.round(1200 * Math.log2(freq / ideal));
+        kStable = label === kLastNote ? Math.min(100, kStable + 5) : 1;
+        kLastNote = label;
+        document.getElementById('k-note').textContent = label;
+        document.getElementById('k-hz').textContent = `${Math.round(freq)} Hz · Stabilität: ${Math.min(100, kStable * 8)}%`;
+        document.getElementById('k-marker').style.left = Math.max(6, Math.min(94, 50 + cents * 0.8)) + '%';
+      } else {
+        kStable = 0;
+        document.getElementById('k-note').textContent = '--';
+        document.getElementById('k-hz').textContent = '0 Hz · Stabilität: --';
+        document.getElementById('k-marker').style.left = '50%';
+      }
+      requestAnimationFrame(tickKaraokePitch);
+    }
+
     /* ---------- KONFETTI ---------- */
     const confettiCanvas = document.getElementById('confetti-canvas');
     const cCtx = confettiCanvas.getContext('2d');
-    let confettiPieces = [];
-    let confettiAnimId = null;
+    let confettiPieces = [], confettiAnimId = null;
 
-    function resizeConfetti() {
-      confettiCanvas.width = window.innerWidth;
-      confettiCanvas.height = window.innerHeight;
-    }
+    function resizeConfetti() { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
 
     function launchConfetti() {
       resizeConfetti();
       const colors = ['#f5d07a', '#fbe3a1', '#d4a843', '#ffffff', '#ec4899', '#10b981'];
       for (let i = 0; i < 110; i++) {
         confettiPieces.push({
-          x: Math.random() * confettiCanvas.width,
-          y: -20 - Math.random() * 140,
-          w: 6 + Math.random() * 7,
-          h: 6 + Math.random() * 9,
+          x: Math.random() * confettiCanvas.width, y: -20 - Math.random() * 140,
+          w: 6 + Math.random() * 7, h: 6 + Math.random() * 9,
           color: colors[Math.floor(Math.random() * colors.length)],
-          vx: (Math.random() - 0.5) * 4,
-          vy: 3.5 + Math.random() * 4.5,
-          rot: Math.random() * 360,
-          rotSpeed: (Math.random() - 0.5) * 10
+          vx: (Math.random() - 0.5) * 4, vy: 3.5 + Math.random() * 4.5,
+          rot: Math.random() * 360, rotSpeed: (Math.random() - 0.5) * 10
         });
       }
       if (!confettiAnimId) animateConfetti();
@@ -1986,181 +2273,88 @@
     function animateConfetti() {
       cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
       confettiPieces.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.rotSpeed;
-        cCtx.save();
-        cCtx.translate(p.x, p.y);
-        cCtx.rotate((p.rot * Math.PI) / 180);
-        cCtx.fillStyle = p.color;
-        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        cCtx.restore();
+        p.x += p.vx; p.y += p.vy; p.rot += p.rotSpeed;
+        cCtx.save(); cCtx.translate(p.x, p.y); cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color; cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cCtx.restore();
       });
       confettiPieces = confettiPieces.filter(p => p.y < confettiCanvas.height + 30);
-      if (confettiPieces.length > 0) {
-        confettiAnimId = requestAnimationFrame(animateConfetti);
-      } else {
-        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-        confettiAnimId = null;
-      }
+      if (confettiPieces.length > 0) confettiAnimId = requestAnimationFrame(animateConfetti);
+      else { cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); confettiAnimId = null; }
     }
 
-    /* ---------- GOLDENE FUNKEN & SCHNEE (AUF ALLEN 3 SEITEN) ---------- */
+    /* ---------- GOLDENE FUNKEN & SCHNEE ---------- */
     const sparksCanvas = document.getElementById('sparks-canvas');
     const spCtx = sparksCanvas.getContext('2d');
     const snowCanvas = document.getElementById('snow-canvas');
     const snCtx = snowCanvas.getContext('2d');
     const capCanvas = document.getElementById('speaker-snow-canvas');
     const capCtx = capCanvas.getContext('2d');
-
-    let sparks = [];
-    let snowflakes = [];
+    let sparks = [], snowflakes = [];
 
     function resizeAmbientCanvases() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      sparksCanvas.width = w;
-      sparksCanvas.height = h;
-      snowCanvas.width = w;
-      snowCanvas.height = h;
+      sparksCanvas.width = snowCanvas.width = window.innerWidth;
+      sparksCanvas.height = snowCanvas.height = window.innerHeight;
       resizeConfetti();
     }
 
     function initAmbientParticles() {
       resizeAmbientCanvases();
       sparks = Array.from({ length: 42 }, () => ({
-        x: Math.random() * sparksCanvas.width,
-        y: Math.random() * sparksCanvas.height,
-        r: 1 + Math.random() * 2.4,
-        vy: 0.25 + Math.random() * 0.65,
-        vx: (Math.random() - 0.5) * 0.35,
-        phase: Math.random() * Math.PI * 2,
-        star: Math.random() < 0.22
+        x: Math.random() * sparksCanvas.width, y: Math.random() * sparksCanvas.height,
+        r: 1 + Math.random() * 2.4, vy: 0.25 + Math.random() * 0.65, vx: (Math.random() - 0.5) * 0.35,
+        phase: Math.random() * Math.PI * 2, star: Math.random() < 0.22
       }));
-
       snowflakes = Array.from({ length: 85 }, () => ({
-        x: Math.random() * snowCanvas.width,
-        y: Math.random() * snowCanvas.height,
-        r: 1.2 + Math.random() * 3.1,
-        vy: 0.65 + Math.random() * 1.45,
-        sway: Math.random() * Math.PI * 2,
-        swaySpeed: 0.01 + Math.random() * 0.02,
+        x: Math.random() * snowCanvas.width, y: Math.random() * snowCanvas.height,
+        r: 1.2 + Math.random() * 3.1, vy: 0.65 + Math.random() * 1.45,
+        sway: Math.random() * Math.PI * 2, swaySpeed: 0.01 + Math.random() * 0.02,
         alpha: 0.45 + Math.random() * 0.5
       }));
     }
 
     function drawSpeakerSnowCap(t) {
       capCtx.clearRect(0, 0, 220, 220);
-      const cx = 110;
-      const cy = 110;
-      const r = 93;
-      const startA = -Math.PI * 0.80;
-      const endA = -Math.PI * 0.20;
-
-      capCtx.save();
-      capCtx.beginPath();
+      const cx = 110, cy = 110, r = 93, startA = -Math.PI * 0.80, endA = -Math.PI * 0.20;
+      capCtx.save(); capCtx.beginPath();
       for (let i = 0; i <= 40; i++) {
         const a = startA + (endA - startA) * (i / 40);
-        const x = cx + Math.cos(a) * r;
-        const y = cy + Math.sin(a) * r;
-        if (i === 0) capCtx.moveTo(x, y);
-        else capCtx.lineTo(x, y);
+        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        if (i === 0) capCtx.moveTo(x, y); else capCtx.lineTo(x, y);
       }
       for (let i = 40; i >= 0; i--) {
-        const p = i / 40;
-        const a = startA + (endA - startA) * p;
-        const edgeFade = Math.sin(p * Math.PI);
-        const thickness = (7 + Math.sin(p * Math.PI * 5) * 1.6) * edgeFade + 1.5;
-        const x = cx + Math.cos(a) * (r + thickness);
-        const y = cy + Math.sin(a) * (r + thickness);
-        capCtx.lineTo(x, y);
+        const p = i / 40, a = startA + (endA - startA) * p;
+        const thickness = (7 + Math.sin(p * Math.PI * 5) * 1.6) * Math.sin(p * Math.PI) + 1.5;
+        capCtx.lineTo(cx + Math.cos(a) * (r + thickness), cy + Math.sin(a) * (r + thickness));
       }
       capCtx.closePath();
-
       const grad = capCtx.createLinearGradient(0, 8, 0, 44);
       grad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
       grad.addColorStop(0.65, 'rgba(235, 242, 252, 0.88)');
       grad.addColorStop(1, 'rgba(195, 210, 232, 0.72)');
-      capCtx.fillStyle = grad;
-      capCtx.shadowColor = 'rgba(255, 255, 255, 0.35)';
-      capCtx.shadowBlur = 8;
-      capCtx.fill();
-
-      // Dezentes Glitzern auf der Schneehaube
-      for (let k = 0; k < 5; k++) {
-        const p = 0.2 + k * 0.15;
-        const a = startA + (endA - startA) * p;
-        const gx = cx + Math.cos(a) * (r + 5);
-        const gy = cy + Math.sin(a) * (r + 5);
-        const twinkle = Math.max(0, Math.sin(t * 0.004 + k * 1.7));
-        capCtx.fillStyle = `rgba(255, 250, 220, ${twinkle * 0.9})`;
-        capCtx.beginPath();
-        capCtx.arc(gx, gy, 1.5 + twinkle * 1.2, 0, Math.PI * 2);
-        capCtx.fill();
-      }
+      capCtx.fillStyle = grad; capCtx.shadowColor = 'rgba(255, 255, 255, 0.35)'; capCtx.shadowBlur = 8; capCtx.fill();
       capCtx.restore();
     }
 
     function animateAmbient(t) {
-      // Goldene Funken
-      const sw = sparksCanvas.width;
-      const sh = sparksCanvas.height;
+      const sw = sparksCanvas.width, sh = sparksCanvas.height;
       spCtx.clearRect(0, 0, sw, sh);
-
       sparks.forEach(p => {
-        p.y -= p.vy;
-        p.x += p.vx;
-        p.phase += 0.04;
-        if (p.y < -10) {
-          p.y = sh + 10;
-          p.x = Math.random() * sw;
-        }
+        p.y -= p.vy; p.x += p.vx; p.phase += 0.04;
+        if (p.y < -10) { p.y = sh + 10; p.x = Math.random() * sw; }
         const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(p.phase));
-        spCtx.save();
-        spCtx.translate(p.x, p.y);
         spCtx.fillStyle = `rgba(245, 208, 122, ${a})`;
-        if (p.star) {
-          const s = p.r * 2.2;
-          spCtx.beginPath();
-          spCtx.moveTo(0, -s);
-          spCtx.lineTo(s * 0.28, -s * 0.28);
-          spCtx.lineTo(s, 0);
-          spCtx.lineTo(s * 0.28, s * 0.28);
-          spCtx.lineTo(0, s);
-          spCtx.lineTo(-s * 0.28, s * 0.28);
-          spCtx.lineTo(-s, 0);
-          spCtx.lineTo(-s * 0.28, -s * 0.28);
-          spCtx.closePath();
-          spCtx.fill();
-        } else {
-          spCtx.beginPath();
-          spCtx.arc(0, 0, p.r, 0, Math.PI * 2);
-          spCtx.fill();
-        }
-        spCtx.restore();
+        spCtx.beginPath(); spCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); spCtx.fill();
       });
 
-      // Schnee auf allen 3 Seiten
-      const nw = snowCanvas.width;
-      const nh = snowCanvas.height;
+      const nw = snowCanvas.width, nh = snowCanvas.height;
       const isStart = document.getElementById('screen-start').classList.contains('active');
       const snowScale = isStart ? 1 : 0.65;
       snCtx.clearRect(0, 0, nw, nh);
-
       snowflakes.forEach(f => {
-        f.sway += f.swaySpeed;
-        f.y += f.vy;
-        f.x += Math.sin(f.sway) * 0.55;
-        if (f.y > nh + 8) {
-          f.y = -8;
-          f.x = Math.random() * nw;
-        }
-        if (f.x < -8) f.x = nw + 8;
-        if (f.x > nw + 8) f.x = -8;
-        snCtx.beginPath();
-        snCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        snCtx.fillStyle = `rgba(245, 249, 255, ${f.alpha * snowScale})`;
-        snCtx.fill();
+        f.sway += f.swaySpeed; f.y += f.vy; f.x += Math.sin(f.sway) * 0.55;
+        if (f.y > nh + 8) { f.y = -8; f.x = Math.random() * nw; }
+        snCtx.beginPath(); snCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snCtx.fillStyle = `rgba(245, 249, 255, ${f.alpha * snowScale})`; snCtx.fill();
       });
 
       if (isStart) drawSpeakerSnowCap(t);
@@ -2177,11 +2371,7 @@
       const hint = document.getElementById('scanner-hint');
       modal.classList.add('open');
       hint.textContent = 'Kamera wird gestartet…';
-
-      if (!html5QrCode) {
-        html5QrCode = new Html5Qrcode('qr-reader');
-      }
-
+      if (!html5QrCode) html5QrCode = new Html5Qrcode('qr-reader');
       try {
         await html5QrCode.start(
           { facingMode: 'environment' },
@@ -2191,7 +2381,7 @@
         );
         scannerRunning = true;
         hint.textContent = 'Halte den QR-Code der Karte in den Rahmen.';
-      } catch (err) {
+      } catch {
         scannerRunning = false;
         hint.textContent = 'Kamera nicht verfügbar. Bitte Zugriff erlauben oder unten manuell eingeben.';
       }
@@ -2200,15 +2390,12 @@
     async function closeScanner() {
       document.getElementById('scanner-modal').classList.remove('open');
       if (html5QrCode && scannerRunning) {
-        try { await html5QrCode.stop(); } catch (e) {}
+        try { await html5QrCode.stop(); } catch {}
         scannerRunning = false;
       }
     }
 
-    async function onScanSuccess(decodedText) {
-      await closeScanner();
-      handleScannedValue(decodedText);
-    }
+    async function onScanSuccess(decodedText) { await closeScanner(); handleScannedValue(decodedText); }
 
     function handleManualSubmit() {
       const val = document.getElementById('manual-input').value.trim();
@@ -2229,29 +2416,22 @@
     async function handleScannedValue(text) {
       resetPlayerUI();
       const lower = text.toLowerCase();
-
       if (lower.includes('hitstergame.com') || lower.includes('hitster.de') || lower.includes('hitster.')) {
         document.getElementById('hitster-link-btn').href = text;
         document.getElementById('hitster-box').classList.add('show');
         setStatus('Hitster-Karte erkannt! Öffne den Link oder suche den Song.');
         return;
       }
-
       setStatus('Song wird gesucht…');
-
       if (lower.includes('spotify.com')) {
         try {
           const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(text)}`);
           if (res.ok) {
             const data = await res.json();
-            if (data.title) {
-              await loadTrackByQuery(data.title);
-              return;
-            }
+            if (data.title) return await loadTrackByQuery(data.title);
           }
-        } catch (e) {}
+        } catch {}
       }
-
       await loadTrackByQuery(text.replace(/https?:\/\/\S+/g, '').trim() || text);
     }
 
@@ -2280,7 +2460,7 @@
         document.getElementById('btn-play-pause').disabled = false;
         document.getElementById('btn-reveal').disabled = false;
         startPlayback();
-      } catch (e) {
+      } catch {
         setStatus('Fehler beim Laden der Hörprobe.');
       }
     }
@@ -2295,9 +2475,7 @@
       document.getElementById('hitster-box').classList.remove('show');
     }
 
-    function setStatus(msg) {
-      document.getElementById('status-msg').textContent = msg;
-    }
+    function setStatus(msg) { document.getElementById('status-msg').textContent = msg; }
 
     function startPlayback() {
       if (!currentTrack) return;
@@ -2306,7 +2484,6 @@
       document.getElementById('vinyl').classList.add('playing');
       document.getElementById('btn-play-pause').textContent = '⏸ Pause';
       setStatus('30 Sekunden laufen…');
-
       clearInterval(timerInterval);
       timerInterval = setInterval(() => {
         remainingTime = Math.max(0, remainingTime - 0.2);
@@ -2364,6 +2541,7 @@
     initPaletteGrid();
     loadState();
     initAmbientParticles();
+    renderKaraokeCues();
     requestAnimationFrame(animateAmbient);
   </script>
 </body>
